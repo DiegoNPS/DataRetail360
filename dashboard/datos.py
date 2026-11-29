@@ -4,12 +4,13 @@ from __future__ import annotations
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
+import sqlite3
 
 import pandas as pd
 
 
 RAIZ = Path(__file__).resolve().parents[1]
-RUTA_DATOS = RAIZ / "datos" / "powerbi"
+RUTA_BD = RAIZ / "resultados" / "dataretail360.sqlite"
 MESES_ES = {1: "ene", 2: "feb", 3: "mar", 4: "abr", 5: "may", 6: "jun",
             7: "jul", 8: "ago", 9: "sept", 10: "oct", 11: "nov", 12: "dic"}
 
@@ -45,17 +46,59 @@ def _calendario(fecha_min: pd.Timestamp, fecha_max: pd.Timestamp) -> pd.DataFram
     return calendario
 
 
-@lru_cache(maxsize=1)
 def cargar_modelo() -> dict[str, pd.DataFrame]:
-    requeridos = ["DimProduct.csv", "DimStore.csv", "FactSales.csv", "FactReturns.csv", "FactInventory.csv"]
-    faltantes = [nombre for nombre in requeridos if not (RUTA_DATOS / nombre).exists()]
-    if faltantes:
-        raise FileNotFoundError("Faltan fuentes Power BI: " + ", ".join(faltantes))
-    productos = pd.read_csv(RUTA_DATOS / "DimProduct.csv").rename(columns={"name": "producto"})
-    tiendas = pd.read_csv(RUTA_DATOS / "DimStore.csv").rename(columns={"name": "tienda"})
-    ventas = pd.read_csv(RUTA_DATOS / "FactSales.csv", parse_dates=["sale_date"])
-    devoluciones = pd.read_csv(RUTA_DATOS / "FactReturns.csv", parse_dates=["return_date"])
-    inventario = pd.read_csv(RUTA_DATOS / "FactInventory.csv", parse_dates=["snapshot_date"])
+    if not RUTA_BD.exists():
+        raise FileNotFoundError(
+            f"No existe la base Gold {RUTA_BD}. Ejecute EJECUTAR_COMPLETO.cmd antes de abrir el dashboard."
+        )
+    return _cargar_modelo_desde_gold(RUTA_BD.stat().st_mtime_ns)
+
+
+@lru_cache(maxsize=2)
+def _cargar_modelo_desde_gold(version_bd: int) -> dict[str, pd.DataFrame]:
+    """Lee únicamente la SQLite Gold; la versión invalida la caché tras una recarga ETL."""
+    del version_bd
+    uri = f"file:{RUTA_BD.as_posix()}?mode=ro"
+    with sqlite3.connect(uri, uri=True) as conexion:
+        conexion.execute("PRAGMA query_only=ON")
+        productos = pd.read_sql_query("""
+            SELECT clave_producto AS product_id, codigo_producto AS sku,
+                   nombre_producto AS producto, categoria AS category
+            FROM dim_producto ORDER BY clave_producto
+        """, conexion)
+        tiendas = pd.read_sql_query("""
+            SELECT clave_sucursal_canal AS store_id, nombre_sucursal AS tienda,
+                   region, canal
+            FROM dim_sucursal_canal ORDER BY clave_sucursal_canal
+        """, conexion)
+        ventas = pd.read_sql_query("""
+            SELECT clave_venta AS line_id,
+                   sistema_origen || '-' || id_comprobante AS sale_id,
+                   fecha AS sale_date, clave_sucursal_canal AS store_id,
+                   clave_producto AS product_id, cantidad AS quantity,
+                   importe_tras_descuento AS net_amount_clp,
+                   'catalogo' AS product_method, id_ejecucion AS run_id
+            FROM vista_detalle_ventas
+        """, conexion, parse_dates=["sale_date"])
+        devoluciones = pd.read_sql_query("""
+            SELECT id_devolucion AS return_id,
+                   sistema_origen || '-' || id_comprobante AS sale_id,
+                   fecha_devolucion AS return_date,
+                   clave_sucursal_canal AS store_id,
+                   clave_producto AS product_id,
+                   cantidad_devuelta AS quantity,
+                   importe_devuelto AS refund_clp, motivo,
+                   id_ejecucion AS run_id
+            FROM vista_detalle_devoluciones
+        """, conexion, parse_dates=["return_date"])
+        inventario = pd.read_sql_query("""
+            SELECT fecha_stock AS snapshot_date,
+                   clave_sucursal_canal AS store_id,
+                   clave_producto AS product_id,
+                   stock_disponible AS on_hand_units,
+                   id_ejecucion AS run_id
+            FROM vista_stock_tiendas
+        """, conexion, parse_dates=["snapshot_date"])
     fecha_min = min(ventas.sale_date.min(), devoluciones.return_date.min(), inventario.snapshot_date.min())
     fecha_max = max(ventas.sale_date.max(), devoluciones.return_date.max(), inventario.snapshot_date.max())
     calendario = _calendario(fecha_min, fecha_max)
@@ -76,8 +119,10 @@ def cargar_modelo() -> dict[str, pd.DataFrame]:
 def opciones() -> dict:
     modelo = cargar_modelo()
     calendario = modelo["DimDate"]
+    fechas_min = [modelo["FactSales"].sale_date.min(), modelo["FactReturns"].return_date.min(), modelo["FactInventory"].snapshot_date.min()]
+    fechas_max = [modelo["FactSales"].sale_date.max(), modelo["FactReturns"].return_date.max(), modelo["FactInventory"].snapshot_date.max()]
     return {
-        "fecha_min": calendario.fecha.min().date(), "fecha_max": calendario.fecha.max().date(),
+        "fecha_min": min(fechas_min).date(), "fecha_max": max(fechas_max).date(),
         "anios_retail": sorted(calendario.anio_retail.unique().tolist()),
         "anios_stock": sorted(modelo["FactInventory"].year.unique().tolist()),
         "tiendas": modelo["DimStore"].tienda.sort_values().tolist(),
@@ -210,7 +255,7 @@ def devoluciones_retail(anio: int, semanas=(), tiendas=(), productos=()) -> dict
             "semanal": semanal.sort_values("semana_retail"), "productos": por_producto, "detalle": detalle}
 
 
-def stock_mensual(anio: int, meses=(), tiendas=(), productos=(), categorias=()) -> dict:
+def stock_diario(anio: int, meses=(), tiendas=(), productos=(), categorias=()) -> dict:
     inventario = _filtrar_dimensiones(cargar_modelo()["FactInventory"], tiendas, productos, categorias)
     meses_seleccionados = list(meses) if meses else list(range(1, 13))
     seleccion = inventario[inventario.year.eq(anio) & inventario.month_number.isin(meses_seleccionados)]
@@ -223,29 +268,37 @@ def stock_mensual(anio: int, meses=(), tiendas=(), productos=(), categorias=()) 
         return int(filas.sum()) if len(filas) else None
 
     actual = saldo(fecha_corte)
-    fecha_aa = pd.Timestamp(fecha_corte.year - 1, fecha_corte.month, 1) + pd.offsets.MonthEnd(0) if pd.notna(fecha_corte) else pd.NaT
-    fecha_anterior = pd.Timestamp(fecha_corte) - pd.offsets.MonthEnd(1) if pd.notna(fecha_corte) else pd.NaT
+    fecha_aa = pd.Timestamp(fecha_corte) - pd.DateOffset(years=1) if pd.notna(fecha_corte) else pd.NaT
+    fechas_previas = inventario.loc[inventario.snapshot_date.lt(fecha_corte), "snapshot_date"] if pd.notna(fecha_corte) else pd.Series(dtype="datetime64[ns]")
+    fecha_anterior = fechas_previas.max() if not fechas_previas.empty else pd.NaT
     aa, anterior = saldo(fecha_aa), saldo(fecha_anterior)
     filas = []
-    for mes in meses_seleccionados:
-        fecha = inventario.loc[inventario.year.eq(anio) & inventario.month_number.eq(mes), "snapshot_date"].max()
-        if pd.isna(fecha):
-            continue
+    fechas = sorted(seleccion.snapshot_date.dropna().unique())
+    fecha_previa_serie = None
+    for fecha in fechas:
+        fecha = pd.Timestamp(fecha)
         valor = saldo(fecha)
-        valor_aa = saldo(pd.Timestamp(anio - 1, mes, 1) + pd.offsets.MonthEnd(0))
-        valor_anterior = saldo(pd.Timestamp(fecha) - pd.offsets.MonthEnd(1))
+        valor_aa = saldo(fecha - pd.DateOffset(years=1))
+        valor_anterior = saldo(fecha_previa_serie) if fecha_previa_serie is not None else None
         corte = inventario[inventario.snapshot_date.eq(fecha)]
-        filas.append({"mes_numero": mes, "mes": MESES_ES[mes], "fecha_corte": fecha,
+        filas.append({"fecha_corte": fecha,
                       "stock": valor, "stock_aa": valor_aa,
                       "variacion_interanual": ((valor - valor_aa) / valor_aa * 100) if valor_aa else None,
-                      "variacion_mensual": valor - valor_anterior if valor_anterior is not None else None,
+                      "variacion_corte": valor - valor_anterior if valor_anterior is not None else None,
                       "sin_stock": int(corte.on_hand_units.eq(0).sum())})
-    serie = pd.DataFrame(filas)
+        fecha_previa_serie = fecha
+    serie = pd.DataFrame(filas, columns=[
+        "fecha_corte", "stock", "stock_aa", "variacion_interanual", "variacion_corte", "sin_stock"
+    ])
     corte_actual = inventario[inventario.snapshot_date.eq(fecha_corte)] if pd.notna(fecha_corte) else inventario.iloc[0:0]
     posiciones = len(corte_actual)
     sin_stock = int(corte_actual.on_hand_units.eq(0).sum()) if posiciones else None
     return {"fecha_corte": fecha_corte, "stock": actual, "stock_aa": aa,
             "variacion_interanual": ((actual - aa) / aa * 100) if actual is not None and aa else None,
-            "variacion_mensual": actual - anterior if actual is not None and anterior is not None else None,
+            "variacion_corte": actual - anterior if actual is not None and anterior is not None else None,
             "sin_stock": sin_stock, "tasa_quiebre": (sin_stock / posiciones * 100) if posiciones else None,
             "serie": serie}
+
+
+# Compatibilidad para consumidores anteriores; la serie ahora conserva cada snapshot diario.
+stock_mensual = stock_diario

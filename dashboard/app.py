@@ -14,7 +14,7 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 from dashboard.datos import (  # noqa: E402
-    MESES_ES, devoluciones_retail, opciones, resumen_ejecutivo, stock_mensual, ventas_retail,
+    MESES_ES, devoluciones_retail, opciones, resumen_ejecutivo, stock_diario, ventas_retail,
 )
 from dashboard.kpis import catalogo_como_filas  # noqa: E402
 from dashboard.nlq import CONSULTAS_CURADAS, ejecutar_curada, ejecutar_sql_seguro, generar_sql  # noqa: E402
@@ -66,25 +66,25 @@ def filtros_retail(prefijo, opciones_modelo, incluir_categoria=True):
     anios_validos = [a for a in opciones_modelo["anios_retail"] if a in (2024, 2025)]
     anio = columnas[0].selectbox("Año retail", anios_validos, index=anios_validos.index(2025), key=f"{prefijo}_anio")
     semanas = columnas[1].multiselect("Semana retail", list(range(1, 54)), key=f"{prefijo}_semana")
-    tiendas = columnas[2].multiselect("Tienda", opciones_modelo["tiendas"], key=f"{prefijo}_tienda")
+    tiendas = columnas[2].multiselect("Sucursal / canal", opciones_modelo["tiendas"], key=f"{prefijo}_tienda")
     productos = columnas[3].multiselect("Producto", opciones_modelo["productos"], key=f"{prefijo}_producto")
     categorias = columnas[4].multiselect("Categoría", opciones_modelo["categorias"], key=f"{prefijo}_categoria") if incluir_categoria else []
     return anio, semanas, tiendas, productos, categorias
 
 
 st.title("DataRetail 360")
-st.caption("Ventas, devoluciones e inventario · medidas conciliadas con Power BI")
+st.caption("Ventas, devoluciones e inventario · consulta directa a la base Gold")
 try:
     opts = opciones()
 except FileNotFoundError as exc:
     st.error(str(exc)); st.stop()
 
-tabs = st.tabs(["Resumen ejecutivo", "Ventas por producto", "Devoluciones", "Stock mensual", "Fichas KPI", "Consulta con IA"])
+tabs = st.tabs(["Resumen ejecutivo", "Ventas por producto", "Devoluciones", "Stock diario", "Fichas KPI", "Consulta con IA"])
 
 with tabs[0]:
     f1, f2 = st.columns([2, 1])
     rango = f1.date_input("Período", (opts["fecha_min"], opts["fecha_max"]), min_value=opts["fecha_min"], max_value=opts["fecha_max"], key="resumen_periodo")
-    tiendas = f2.multiselect("Tienda", opts["tiendas"], key="resumen_tienda")
+    tiendas = f2.multiselect("Sucursal / canal", opts["tiendas"], key="resumen_tienda")
     if not isinstance(rango, (tuple, list)) or len(rango) != 2:
         st.info("Seleccione una fecha inicial y una fecha final."); st.stop()
     r = resumen_ejecutivo(rango[0], rango[1], tiendas)
@@ -114,7 +114,7 @@ with tabs[0]:
     c[5].metric("Posiciones sin stock", entero(r["sin_stock"]), f"{pct(r['tasa_quiebre'])} del corte")
     c[6].metric("Último corte de inventario", r["fecha_stock"].strftime("%d-%m-%Y") if pd.notna(r["fecha_stock"]) else "Sin corte")
     st.markdown(f"<div class='story'><b>Situación.</b> El período registra {clp(r['ventas'])} en ventas y {entero(r['transacciones'])} transacciones. "
-                f"<b>Complicación.</b> Los reembolsos suman {clp(r['reembolsos'])}; el último corte tiene {entero(r['sin_stock'])} combinaciones tienda-producto agotadas. "
+                f"<b>Complicación.</b> Los reembolsos suman {clp(r['reembolsos'])}; el último corte tiene {entero(r['sin_stock'])} combinaciones sucursal-producto agotadas. "
                 "<b>Decisión.</b> Revise las pestañas de producto y stock para localizar las excepciones antes de priorizar reposición.</div>", unsafe_allow_html=True)
 
 with tabs[1]:
@@ -168,29 +168,28 @@ with tabs[3]:
     filtros = st.columns(5)
     anio = filtros[0].selectbox("Año calendario", opts["anios_stock"], index=opts["anios_stock"].index(2025), key="stock_anio")
     meses = filtros[1].multiselect("Mes", list(range(1, 13)), format_func=lambda m: MESES_ES[m], key="stock_mes")
-    tiendas = filtros[2].multiselect("Tienda", opts["tiendas"], key="stock_tienda")
+    tiendas = filtros[2].multiselect("Sucursal / canal", opts["tiendas"], key="stock_tienda")
     productos = filtros[3].multiselect("Producto", opts["productos"], key="stock_producto")
     categorias = filtros[4].multiselect("Categoría", opts["categorias"], key="stock_categoria")
-    s = stock_mensual(anio, meses, tiendas, productos, categorias)
+    s = stock_diario(anio, meses, tiendas, productos, categorias)
     c = st.columns(4)
     c[0].metric("Stock al último corte", entero(s["stock"]), s["fecha_corte"].strftime("%d-%m-%Y") if pd.notna(s["fecha_corte"]) else None)
-    c[1].metric("Stock mismo mes año anterior", entero(s["stock_aa"]))
+    c[1].metric("Stock misma fecha año anterior", entero(s["stock_aa"]))
     c[2].metric("Variación interanual", pct(s["variacion_interanual"]))
-    c[3].metric("Variación vs. mes anterior", entero(s["variacion_mensual"]))
+    c[3].metric("Variación vs. corte anterior", entero(s["variacion_corte"]))
     izquierda, derecha = st.columns([1.5, 1])
     with izquierda:
         fig = go.Figure()
-        fig.add_scatter(x=s["serie"].mes, y=s["serie"].stock, name="Año seleccionado", line=dict(color=BLUE, width=3))
-        fig.add_scatter(x=s["serie"].mes, y=s["serie"].stock_aa, name="Año anterior", line=dict(color=NAVY, width=3))
-        st.plotly_chart(figura(fig, "Stock al cierre mensual", "Unidades"), width="stretch")
+        fig.add_scatter(x=s["serie"].fecha_corte, y=s["serie"].stock, name="Stock disponible", line=dict(color=BLUE, width=3))
+        st.plotly_chart(figura(fig, "Stock por corte diario", "Unidades"), width="stretch")
     with derecha:
-        fig = px.bar(s["serie"], x="mes", y="variacion_mensual")
+        fig = px.bar(s["serie"], x="fecha_corte", y="variacion_corte")
         fig.update_traces(marker_color=BLUE, hovertemplate="%{x}<br>Cambio: %{y:+,.0f}<extra></extra>")
-        st.plotly_chart(figura(fig, "Cambio frente al mes anterior", "Unidades"), width="stretch")
-    st.subheader("Detalle mensual del stock")
-    tabla = s["serie"].rename(columns={"mes": "Mes", "fecha_corte": "Fecha de corte", "stock": "Stock cierre", "stock_aa": "Stock año anterior", "variacion_interanual": "Variación interanual (%)", "variacion_mensual": "Variación mensual", "sin_stock": "Productos/tienda sin stock"})
-    st.dataframe(tabla.drop(columns=["mes_numero"]), width="stretch", hide_index=True)
-    st.caption("El total muestra el último corte seleccionado, sin sumar meses. La variación es una diferencia entre saldos y no desglosa compras, ventas, transferencias ni ajustes.")
+        st.plotly_chart(figura(fig, "Cambio frente al corte anterior", "Unidades"), width="stretch")
+    st.subheader("Detalle diario del stock")
+    tabla = s["serie"].rename(columns={"fecha_corte": "Fecha de corte", "stock": "Stock disponible", "stock_aa": "Stock año anterior", "variacion_interanual": "Variación interanual (%)", "variacion_corte": "Variación vs. corte anterior", "sin_stock": "Productos/tienda sin stock"})
+    st.dataframe(tabla, width="stretch", hide_index=True)
+    st.caption("Cada punto es un snapshot diario de la base Gold. El total muestra el último corte seleccionado, sin sumar fechas. Si no existe historia anual comparable, el indicador queda sin base.")
 
 with tabs[4]:
     st.subheader("Fichas de KPI")
@@ -224,4 +223,4 @@ with tabs[5]:
         st.warning("La validación estructural no garantiza una interpretación correcta. Revise SQL, calendario, grano y filtros antes de decidir.")
 
 st.divider()
-st.caption("Fuente: modelo Power BI DataRetail · calendario retail para ventas/devoluciones · calendario mensual para inventario")
+st.caption("Fuente: resultados/dataretail360.sqlite · capa Gold · calendario retail para ventas/devoluciones · snapshots diarios para inventario")

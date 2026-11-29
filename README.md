@@ -94,15 +94,16 @@ Las fuentes de esta versión tienen correos de dominios variados y ocho clientes
 
 ## Dashboard EP5
 
-El panel reproduce las cuatro páginas del Power BI entregado: resumen ejecutivo,
-ventas por producto, devoluciones y stock mensual. Usa las exportaciones versionadas
-en `datos/powerbi/` y respeta sus reglas DAX: año retail desde el primer lunes de
-enero, comparación por semana y día equivalentes, y stock semi-aditivo al último
-corte. Incluye cinco KPI documentados, filtros de tienda, producto, categoría,
+El panel reproduce las áreas del Power BI entregado: resumen ejecutivo,
+ventas por producto, devoluciones y stock diario. Consulta directamente la base
+persistente `resultados/dataretail360.sqlite`; las exportaciones de `datos/powerbi/`
+se conservan solo como referencia. Respeta el año retail desde el primer lunes de
+enero, la comparación por semana y día equivalentes, y el stock semi-aditivo al último
+corte. Incluye cinco KPI documentados, filtros de sucursal, producto, categoría,
 semana y mes, relato situación–complicación–decisión y una paleta accesible.
 
 El módulo de consulta ofrece cuatro preguntas curadas y un modo generativo opcional
 mediante `OPENAI_API_KEY`. Las consultas se restringen al modelo aprobado y se
-ejecutan en una SQLite temporal de solo lectura; su interpretación siempre debe
+ejecutan sobre la misma SQLite Gold en modo de solo lectura; su interpretación debe
 revisarse. Las instrucciones están en `dashboard/README.md` y el wireframe en
 `docs/WIREFRAME_EP5.svg`.

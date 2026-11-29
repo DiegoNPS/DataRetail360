@@ -15,8 +15,9 @@ Alternativa desde PowerShell:
 .\.venv\Scripts\python.exe -m streamlit run dashboard\app.py
 ```
 
-El dashboard lee los cinco CSV de `datos/powerbi/`. El PBIX y el glosario DAX se
-conservan junto al proyecto como trazabilidad de las definiciones originales.
+El dashboard consulta directamente `resultados/dataretail360.sqlite` en modo de solo
+lectura. Los CSV, el PBIX y el glosario DAX se conservan como trazabilidad, pero no
+son la fuente de ejecución de Streamlit.
 
 ## Alcance funcional
 
@@ -25,8 +26,8 @@ conservan junto al proyecto como trazabilidad de las definiciones originales.
 - **Ventas por producto:** año/semana retail, comparación interanual equivalente,
   ranking y detalle por SKU.
 - **Devoluciones:** eventos, unidades, reembolsos, comparación semanal y detalle.
-- **Stock mensual:** saldo al último cierre, comparación interanual, variación
-  mensual y posiciones tienda-producto sin stock.
+- **Stock diario:** saldo al último snapshot, variación frente al corte anterior
+  y posiciones sucursal-producto sin stock.
 - **Fichas KPI:** cinco definiciones completas y responsables.
 - **Consulta con IA:** cuatro consultas verificables y Text-to-SQL opcional.
 
@@ -35,8 +36,8 @@ conservan junto al proyecto como trazabilidad de las definiciones originales.
 - El año retail comienza el primer lunes de enero y las semanas van de lunes a domingo.
 - El año anterior usa la misma semana retail y el mismo día; si no hay equivalencia,
   el indicador queda sin base comparable.
-- El inventario tiene grano `fecha de corte × tienda × producto`. Es semi-aditivo:
-  se muestra el último corte seleccionado y nunca se suman saldos de meses distintos.
+- El inventario tiene grano `fecha de corte × sucursal × producto`. Es semi-aditivo:
+  se muestra el último corte seleccionado y nunca se suman saldos de fechas distintas.
 - Los filtros vacíos significan “todos”.
 
 ## Diseño y accesibilidad
@@ -54,7 +55,7 @@ una salida estructurada (`sql`, explicación y supuestos), y además exige:
 - una sola sentencia `SELECT` o `WITH`;
 - lista cerrada de seis tablas;
 - rechazo de escritura y administración;
-- SQLite temporal con `query_only=ON`;
+- conexión directa a Gold con `mode=ro` y `query_only=ON`;
 - máximo de 200 filas en pantalla;
 - revisión humana de calendario, grano, filtros y significado.
 
@@ -67,6 +68,6 @@ Sin clave, la demostración curada sigue siendo completamente funcional.
 |---|---|
 | KPI documentados | pestaña **Fichas KPI** y `dashboard/kpis.py` |
 | Wireframe y principios visuales | `docs/WIREFRAME_EP5.svg` y aplicación |
-| Dashboard funcional | `dashboard/app.py` y fuentes `datos/powerbi/` |
+| Dashboard funcional | `dashboard/app.py` y `resultados/dataretail360.sqlite` |
 | Storytelling | bloque situación–complicación–decisión del resumen |
 | IA generativa y validación | pestaña **Consulta con IA**, `dashboard/nlq.py` y pruebas |

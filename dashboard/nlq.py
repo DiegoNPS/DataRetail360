@@ -1,4 +1,4 @@
-"""Text-to-SQL sobre el modelo Power BI, con ejecución local y controles explícitos."""
+"""Text-to-SQL de solo lectura sobre la SQLite Gold persistente."""
 from __future__ import annotations
 
 import os
@@ -9,10 +9,16 @@ from dataclasses import dataclass
 import pandas as pd
 from pydantic import BaseModel, Field
 
-from dashboard.datos import cargar_modelo
+from dashboard.datos import RUTA_BD
 
 
-TABLAS_PERMITIDAS = {"factsales", "factreturns", "factinventory", "dimproduct", "dimstore", "dimdate"}
+TABLAS_PERMITIDAS = {
+    "hecho_ventas", "hecho_devoluciones", "hecho_stock_diario",
+    "dim_fecha", "dim_producto", "dim_cliente", "dim_sucursal_canal",
+    "vista_detalle_ventas", "vista_detalle_devoluciones", "vista_ventas_netas",
+    "vista_actividad_mensual", "vista_ventas_por_producto",
+    "vista_ventas_por_sucursal", "vista_stock_tiendas",
+}
 PALABRAS_PROHIBIDAS = re.compile(
     r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|REPLACE|PRAGMA|ATTACH|DETACH|VACUUM|REINDEX)\b",
     re.IGNORECASE,
@@ -34,53 +40,50 @@ class ResultadoValidacion:
 
 CONSULTAS_CURADAS = {
     "¿Cuánto se vendió por año retail?": """
-        SELECT d.retail_year AS anio_retail, ROUND(SUM(s.net_amount_clp),0) AS ventas_clp
-        FROM FactSales s JOIN DimDate d ON s.sale_date=d.date
-        GROUP BY d.retail_year ORDER BY d.retail_year
+        WITH calendario AS (
+            SELECT clave_fecha,
+                   CAST(strftime('%Y',fecha) AS INTEGER) -
+                   CASE WHEN fecha < date(
+                       strftime('%Y',fecha) || '-01-01',
+                       printf('+%d days',(8-CAST(strftime('%w',strftime('%Y',fecha) || '-01-01') AS INTEGER)) % 7)
+                   ) THEN 1 ELSE 0 END AS anio_retail
+            FROM dim_fecha
+        )
+        SELECT c.anio_retail, SUM(v.importe_tras_descuento) AS ventas_clp
+        FROM hecho_ventas v JOIN calendario c USING(clave_fecha)
+        GROUP BY c.anio_retail ORDER BY c.anio_retail
     """,
     "¿Qué productos tienen más unidades vendidas?": """
-        SELECT p.name AS producto, SUM(s.quantity) AS unidades
-        FROM FactSales s JOIN DimProduct p ON p.product_id=s.product_id
-        WHERE p.product_id<>0 GROUP BY p.product_id,p.name
-        ORDER BY unidades DESC,p.product_id LIMIT 10
+        SELECT p.nombre_producto AS producto, SUM(v.cantidad) AS unidades
+        FROM hecho_ventas v JOIN dim_producto p USING(clave_producto)
+        GROUP BY p.clave_producto,p.nombre_producto
+        ORDER BY unidades DESC,p.clave_producto LIMIT 10
     """,
     "¿Cuántas devoluciones hubo en el año retail 2025?": """
-        SELECT COUNT(DISTINCT r.return_id) AS devoluciones,
-               SUM(r.quantity) AS unidades_devueltas, SUM(r.refund_clp) AS reembolsos_clp
-        FROM FactReturns r JOIN DimDate d ON r.return_date=d.date
-        WHERE d.retail_year=2025
+        SELECT COUNT(DISTINCT d.id_devolucion) AS devoluciones,
+               SUM(d.cantidad_devuelta) AS unidades_devueltas,
+               SUM(d.importe_devuelto) AS reembolsos_clp
+        FROM hecho_devoluciones d JOIN dim_fecha f USING(clave_fecha)
+        WHERE f.fecha>='2025-01-06' AND f.fecha<'2026-01-05'
     """,
     "¿Cuál es el stock del último corte?": """
-        SELECT i.snapshot_date AS fecha_corte, SUM(i.on_hand_units) AS stock,
-               SUM(CASE WHEN i.on_hand_units=0 THEN 1 ELSE 0 END) AS posiciones_sin_stock
-        FROM FactInventory i
-        WHERE i.snapshot_date=(SELECT MAX(snapshot_date) FROM FactInventory)
-        GROUP BY i.snapshot_date
+        SELECT f.fecha AS fecha_corte,
+               SUM(i.stock_disponible) AS stock,
+               SUM(CASE WHEN i.stock_disponible=0 THEN 1 ELSE 0 END) AS posiciones_sin_stock
+        FROM hecho_stock_diario i JOIN dim_fecha f USING(clave_fecha)
+        WHERE f.fecha=(
+            SELECT MAX(f2.fecha) FROM hecho_stock_diario i2
+            JOIN dim_fecha f2 USING(clave_fecha)
+        )
+        GROUP BY f.fecha
     """,
 }
 
 
-def _tablas_limpias() -> dict[str, pd.DataFrame]:
-    modelo = cargar_modelo()
-    ventas = modelo["FactSales"][["sale_id", "sale_date", "store_id", "quantity", "net_amount_clp", "product_id", "product_method"]].copy()
-    devoluciones = modelo["FactReturns"][["return_id", "sale_id", "return_date", "store_id", "product_id", "quantity", "refund_clp", "run_id"]].copy()
-    inventario = modelo["FactInventory"][["snapshot_date", "store_id", "product_id", "on_hand_units", "run_id"]].copy()
-    productos = modelo["DimProduct"].rename(columns={"producto": "name"}).copy()
-    tiendas = modelo["DimStore"].rename(columns={"tienda": "name"}).copy()
-    calendario = modelo["DimDate"][["fecha", "year", "month", "month_number", "year_month", "year_month_sort", "anio_retail", "semana_retail", "etiqueta_semana", "fecha_comparable_aa"]].rename(
-        columns={"fecha": "date", "anio_retail": "retail_year", "semana_retail": "retail_week", "etiqueta_semana": "retail_week_label", "fecha_comparable_aa": "comparable_date"}
-    ).copy()
-    for tabla, columna in ((ventas, "sale_date"), (devoluciones, "return_date"), (inventario, "snapshot_date"), (calendario, "date"), (calendario, "comparable_date")):
-        tabla[columna] = pd.to_datetime(tabla[columna]).dt.strftime("%Y-%m-%d")
-        tabla.loc[tabla[columna].eq("NaT"), columna] = None
-    return {"FactSales": ventas, "FactReturns": devoluciones, "FactInventory": inventario,
-            "DimProduct": productos, "DimStore": tiendas, "DimDate": calendario}
-
-
 def _conexion() -> sqlite3.Connection:
-    conexion = sqlite3.connect(":memory:")
-    for nombre, tabla in _tablas_limpias().items():
-        tabla.to_sql(nombre, conexion, index=False, if_exists="replace")
+    if not RUTA_BD.exists():
+        raise FileNotFoundError(f"No existe la base Gold {RUTA_BD}.")
+    conexion = sqlite3.connect(f"file:{RUTA_BD.as_posix()}?mode=ro", uri=True)
     conexion.execute("PRAGMA query_only=ON")
     return conexion
 
@@ -102,9 +105,9 @@ def validar_sql(sql: str) -> ResultadoValidacion:
     if no_permitidas:
         errores.append("Fuentes no permitidas: " + ", ".join(no_permitidas))
     if not tablas:
-        errores.append("La consulta no referencia una tabla aprobada.")
+        errores.append("La consulta no referencia una tabla Gold aprobada.")
     return ResultadoValidacion(not errores, "Estructural", tuple(errores or (
-        "SQL de solo lectura, una sentencia y tablas aprobadas.",
+        "SQL de solo lectura, una sentencia y tablas Gold aprobadas.",
         "La interpretación de negocio aún requiere revisión humana.",
     )))
 
@@ -126,7 +129,7 @@ def ejecutar_curada(pregunta: str):
     resultado, validacion = ejecutar_sql_seguro(sql)
     if validacion.valido:
         validacion = ResultadoValidacion(True, "Resultado validado", (
-            "La consulta curada concilia con las pruebas automáticas del modelo Power BI.",
+            "La consulta se ejecutó directamente sobre la base Gold y concilia con sus pruebas automáticas.",
         ))
     return sql, resultado, validacion
 
@@ -135,16 +138,18 @@ def generar_sql(pregunta: str) -> ConsultaSQL:
     if not os.getenv("OPENAI_API_KEY"):
         raise RuntimeError("No se configuró OPENAI_API_KEY; use las preguntas curadas verificables.")
     from openai import OpenAI
-    catalogo = """Tablas permitidas:
-- FactSales(sale_id,sale_date,store_id,product_id,quantity,net_amount_clp,product_method)
-- FactReturns(return_id,sale_id,return_date,store_id,product_id,quantity,refund_clp,run_id)
-- FactInventory(snapshot_date,store_id,product_id,on_hand_units,run_id)
-- DimProduct(product_id,sku,name,category)
-- DimStore(store_id,name,region)
-- DimDate(date,year,month,month_number,year_month,year_month_sort,retail_year,retail_week,retail_week_label,comparable_date)
-Reglas: una sola consulta SQLite SELECT/WITH; usa solo estas tablas y columnas. Ventas y devoluciones
-se comparan con retail_year/retail_week/comparable_date. El stock es un saldo: usa un único
-snapshot, normalmente MAX(snapshot_date), y nunca suma fechas de inventario diferentes."""
+    catalogo = """SQLite Gold DataRetail. Tablas principales:
+- hecho_ventas(clave_venta,sistema_origen,id_comprobante,clave_fecha,clave_producto,clave_cliente,clave_sucursal_canal,cantidad,importe_tras_descuento)
+- hecho_devoluciones(id_devolucion,clave_venta,clave_fecha,clave_producto,clave_sucursal_canal,cantidad_devuelta,importe_devuelto,motivo)
+- hecho_stock_diario(clave_fecha,clave_producto,clave_sucursal_canal,stock_fisico,stock_reservado,stock_disponible,stock_en_transito,valor_stock)
+- dim_fecha(clave_fecha,fecha,dia,mes,trimestre,anio)
+- dim_producto(clave_producto,codigo_producto,nombre_producto,marca,categoria,subcategoria)
+- dim_sucursal_canal(clave_sucursal_canal,codigo_sucursal,nombre_sucursal,canal,comuna,region)
+También están disponibles las vistas vista_detalle_ventas, vista_detalle_devoluciones,
+vista_ventas_netas, vista_actividad_mensual, vista_ventas_por_producto,
+vista_ventas_por_sucursal y vista_stock_tiendas.
+Reglas: una sola consulta SELECT/WITH. El año retail comienza el primer lunes de enero.
+El stock es un saldo: usa una única fecha, normalmente MAX(fecha), y nunca suma snapshots."""
     respuesta = OpenAI().responses.parse(
         model=os.getenv("OPENAI_MODEL", "gpt-6-luna"),
         input=[{"role": "system", "content": "Eres analista SQL de DataRetail. " + catalogo},

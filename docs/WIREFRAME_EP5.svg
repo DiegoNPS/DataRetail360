@@ -15,7 +15,7 @@
     <rect class="active" width="205" height="45" rx="7"/><text class="body white" x="30" y="28">Resumen ejecutivo</text>
     <rect class="tab" x="215" width="205" height="45" rx="7"/><text class="body" x="245" y="28">Ventas por producto</text>
     <rect class="tab" x="430" width="180" height="45" rx="7"/><text class="body" x="470" y="28">Devoluciones</text>
-    <rect class="tab" x="620" width="180" height="45" rx="7"/><text class="body" x="655" y="28">Stock mensual</text>
+    <rect class="tab" x="620" width="180" height="45" rx="7"/><text class="body" x="665" y="28">Stock diario</text>
     <rect class="tab" x="810" width="160" height="45" rx="7"/><text class="body" x="850" y="28">Fichas KPI</text>
     <rect class="tab" x="980" width="180" height="45" rx="7"/><text class="body" x="1015" y="28">Consulta con IA</text>
   </g>
@@ -37,7 +37,7 @@
   <text class="h2" x="55" y="445">Tendencia temporal: actual vs. año anterior</text>
   <path class="line" d="M75 610 L180 565 L285 585 L390 500 L500 540 L610 470 L720 510 L820 455"/>
   <path class="line2" d="M75 585 L180 595 L285 545 L390 560 L500 500 L610 520 L720 470 L820 495"/>
-  <text class="small" x="55" y="648">Semanas retail o cierres mensuales · leyenda y tooltip</text>
+  <text class="small" x="55" y="648">Semanas retail o snapshots diarios · leyenda y tooltip</text>
   <rect class="panel" x="880" y="410" width="490" height="260" rx="8"/>
   <text class="h2" x="905" y="445">Ranking de producto / cambio mensual</text>
   <rect class="bar" x="1015" y="480" width="290" height="30"/><rect class="bar" x="1015" y="530" width="235" height="30"/><rect class="bar" x="1015" y="580" width="175" height="30"/>
