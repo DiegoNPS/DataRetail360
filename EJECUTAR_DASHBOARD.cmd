@@ -6,8 +6,8 @@ if not exist ".venv\Scripts\python.exe" (
   pause
   exit /b 1
 )
-if not exist "resultados\dataretail360.sqlite" (
-  echo Falta la base Gold. Ejecute EJECUTAR_COMPLETO.cmd primero.
+if not exist "datos\powerbi\FactSales.csv" (
+  echo Faltan las fuentes exportadas de Power BI en datos\powerbi.
   pause
   exit /b 1
 )

@@ -1,12 +1,13 @@
 # Dashboard EP5 — DataRetail 360
 
-Este artefacto implementa el encargo práctico, sin informe ni presentación.
+Implementación del encargo práctico alineada con el Power BI entregado. No incluye
+informe ni presentación.
 
 ## Ejecutar
 
-1. Ejecutar `PREPARAR_ENTORNO.cmd` si el entorno no existe.
-2. Ejecutar `EJECUTAR_COMPLETO.cmd` para construir la base Gold.
-3. Ejecutar `EJECUTAR_DASHBOARD.cmd` y abrir la URL local indicada.
+1. Ejecute `PREPARAR_ENTORNO.cmd` si aún no existe `.venv`.
+2. Ejecute `EJECUTAR_DASHBOARD.cmd`.
+3. Abra la dirección local que muestra Streamlit.
 
 Alternativa desde PowerShell:
 
@@ -14,42 +15,51 @@ Alternativa desde PowerShell:
 .\.venv\Scripts\python.exe -m streamlit run dashboard\app.py
 ```
 
-## Decisiones de diseño
+El dashboard lee los cinco CSV de `datos/powerbi/`. El PBIX y el glosario DAX se
+conservan junto al proyecto como trazabilidad de las definiciones originales.
 
-- Audiencia: gerencia comercial y jefatura de operaciones.
-- Jerarquía: filtros y tarjetas KPI, tendencias/comparaciones, relato y detalle.
-- Filtros: período, región, canal y categoría.
-- Drill-down: región → sucursal → producto crítico.
-- Accesibilidad: navy, teal, azul, naranja, dorado y gris; texto junto a estados;
-  sin pares rojo-verde ni codificación exclusivamente cromática.
-- Inventario: medida semi-aditiva. Los totales actuales se calculan únicamente
-  para el último snapshot; la serie diaria compara snapshots sin sumarlos.
-- Historia: situación, complicación y decisión sugerida, sin afirmar causalidad.
+## Alcance funcional
 
-## KPI
+- **Resumen ejecutivo:** ventas, transacciones, ticket, cobertura, producto líder,
+  devoluciones, reembolsos y stock del último corte.
+- **Ventas por producto:** año/semana retail, comparación interanual equivalente,
+  ranking y detalle por SKU.
+- **Devoluciones:** eventos, unidades, reembolsos, comparación semanal y detalle.
+- **Stock mensual:** saldo al último cierre, comparación interanual, variación
+  mensual y posiciones tienda-producto sin stock.
+- **Fichas KPI:** cinco definiciones completas y responsables.
+- **Consulta con IA:** cuatro consultas verificables y Text-to-SQL opcional.
 
-Las cinco fichas se encuentran en `dashboard/kpis.py` y se muestran dentro de la
-aplicación. Cada una documenta nombre, objetivo, fórmula, fuente, unidad, meta,
-alerta, dueño, frecuencia, clasificación y utilidad. Los umbrales son reglas del
-caso académico y requieren aprobación del responsable antes de producción.
+## Reglas semánticas
+
+- El año retail comienza el primer lunes de enero y las semanas van de lunes a domingo.
+- El año anterior usa la misma semana retail y el mismo día; si no hay equivalencia,
+  el indicador queda sin base comparable.
+- El inventario tiene grano `fecha de corte × tienda × producto`. Es semi-aditivo:
+  se muestra el último corte seleccionado y nunca se suman saldos de meses distintos.
+- Los filtros vacíos significan “todos”.
+
+## Diseño y accesibilidad
+
+La jerarquía sigue filtros → KPI → comparación/tendencia → detalle → decisión. Se
+usan navy, teal, azul, naranja, dorado y gris, con contraste alto y texto además del
+color. No se emplea rojo-verde ni color como única señal. El resumen contiene el
+relato situación–complicación–decisión sin atribuir causalidad no demostrada.
 
 ## Consulta en lenguaje natural
 
-El modo predeterminado contiene cuatro preguntas curadas. El resultado se compara
-con una consulta de referencia para detectar discrepancias. El modo opcional con
-OpenAI genera una salida estructurada (`sql`, explicación y supuestos), pero el
-programa aplica además controles propios:
+Las preguntas curadas concilian con pruebas automáticas. El modo OpenAI devuelve
+una salida estructurada (`sql`, explicación y supuestos), y además exige:
 
 - una sola sentencia `SELECT` o `WITH`;
-- rechazo de operaciones de escritura y administración;
-- lista cerrada de vistas Gold;
-- conexión SQLite `mode=ro` y `PRAGMA query_only=ON`;
+- lista cerrada de seis tablas;
+- rechazo de escritura y administración;
+- SQLite temporal con `query_only=ON`;
 - máximo de 200 filas en pantalla;
-- aviso explícito de que una validación estructural no valida el significado.
+- revisión humana de calendario, grano, filtros y significado.
 
-Para activar el modo generativo, defina `OPENAI_API_KEY`. Opcionalmente puede
-definir `OPENAI_MODEL`; el valor predeterminado es `gpt-6-luna`. Sin clave, la
-demostración curada permanece completamente funcional y reproducible.
+Para activar el modo generativo defina `OPENAI_API_KEY`; `OPENAI_MODEL` es opcional.
+Sin clave, la demostración curada sigue siendo completamente funcional.
 
 ## Correspondencia con la pauta
 
@@ -57,6 +67,6 @@ demostración curada permanece completamente funcional y reproducible.
 |---|---|
 | KPI documentados | pestaña **Fichas KPI** y `dashboard/kpis.py` |
 | Wireframe y principios visuales | `docs/WIREFRAME_EP5.svg` y aplicación |
-| Dashboard funcional | `dashboard/app.py` conectado a SQLite Gold |
+| Dashboard funcional | `dashboard/app.py` y fuentes `datos/powerbi/` |
 | Storytelling | bloque situación–complicación–decisión del resumen |
 | IA generativa y validación | pestaña **Consulta con IA**, `dashboard/nlq.py` y pruebas |

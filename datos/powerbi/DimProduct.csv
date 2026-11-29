@@ -1,0 +1,14 @@
+﻿product_id,sku,name,category
+0,UNKNOWN,Producto sin identificar,Sin categoría
+1,RIQ-0001,Hervidor eléctrico,Cocina
+2,RIQ-0002,Juego de sábanas de algodón,Dormitorio
+3,RIQ-0003,Sartén antiadherente,Cocina
+4,RIQ-0004,Juego de toallas de baño,Baño
+5,RIQ-0005,Lámpara de escritorio,Iluminación
+6,RIQ-0006,Set de cajas organizadoras,Organización
+7,RIQ-0007,Botella térmica,Cocina
+8,RIQ-0008,Set de fundas de cojín,Sala de estar
+9,RIQ-0009,Canasto para ropa,Baño
+10,RIQ-0010,Juego de cubiertos,Cocina
+11,RIQ-0011,Cortina opaca,Dormitorio
+12,RIQ-0012,Reloj de pared,Sala de estar

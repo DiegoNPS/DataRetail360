@@ -94,12 +94,15 @@ Las fuentes de esta versión tienen correos de dominios variados y ocho clientes
 
 ## Dashboard EP5
 
-El panel combina ventas netas e inventario, incluye cinco KPI documentados,
-filtros de fecha, región, canal y categoría, drill-down de sucursal a producto y
-un relato situación-complicación-decisión. Usa una paleta accesible y acompaña
-los estados con texto. El módulo de consulta ofrece cuatro preguntas curadas con
-resultado verificable y un modo generativo opcional mediante `OPENAI_API_KEY`.
-Toda consulta propuesta por IA se limita a vistas aprobadas y se ejecuta con una
-conexión SQLite de solo lectura; aun así, su interpretación debe revisarse antes
-de tomar decisiones. El diseño y las instrucciones de ejecución están en
-`dashboard/README.md` y el wireframe en `docs/WIREFRAME_EP5.svg`.
+El panel reproduce las cuatro páginas del Power BI entregado: resumen ejecutivo,
+ventas por producto, devoluciones y stock mensual. Usa las exportaciones versionadas
+en `datos/powerbi/` y respeta sus reglas DAX: año retail desde el primer lunes de
+enero, comparación por semana y día equivalentes, y stock semi-aditivo al último
+corte. Incluye cinco KPI documentados, filtros de tienda, producto, categoría,
+semana y mes, relato situación–complicación–decisión y una paleta accesible.
+
+El módulo de consulta ofrece cuatro preguntas curadas y un modo generativo opcional
+mediante `OPENAI_API_KEY`. Las consultas se restringen al modelo aprobado y se
+ejecutan en una SQLite temporal de solo lectura; su interpretación siempre debe
+revisarse. Las instrucciones están en `dashboard/README.md` y el wireframe en
+`docs/WIREFRAME_EP5.svg`.

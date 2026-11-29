@@ -1,0 +1,401 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glosario DAX por pestaña · DataRetail</title>
+<style>:root{--ink:#172c40;--muted:#566777;--brand:#0c6374;--line:#dce6ed;--paper:#f3f6f8}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,Segoe UI,sans-serif}header{background:#102c43;color:white;padding:46px max(28px,calc((100vw - 1140px)/2)) 38px}h1{font-size:clamp(30px,4vw,44px);line-height:1.15;margin:10px 0 16px}header p{max-width:900px;color:#d2e2ed}main{max-width:1200px;margin:auto;padding:28px}.eyebrow{text-transform:uppercase;font-size:12px;font-weight:750;letter-spacing:.13em;color:var(--brand)}header .eyebrow{color:#8fe3d5}nav{background:white;border:1px solid var(--line);padding:18px;border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}a{color:var(--brand);text-decoration:none}nav a{background:#edf4f6;border-radius:6px;padding:8px 12px;font-weight:600}.search{display:block;width:100%;padding:14px 16px;font:inherit;border:1px solid #b7cbd6;border-radius:9px;margin:20px 0}section{scroll-margin-top:20px;margin-top:44px}.sectionHead{border-bottom:2px solid var(--brand);padding-bottom:14px;margin-bottom:22px}h2{font-size:29px;line-height:1.2;margin:8px 0 10px}h3{font-size:21px;line-height:1.3;margin:12px 0}.meta{color:var(--muted);font-size:14px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.measure,.note{background:white;padding:23px;border:1px solid var(--line);border-radius:11px;min-width:0}.measure p{margin:10px 0 18px}.tags{display:flex;flex-wrap:wrap;gap:5px}.tags span{font-size:11px;padding:3px 7px;background:#edf3f6;color:#3f596b;border-radius:5px}.tags .aux{background:#fff1ce;color:#705300}dl{margin:0;font-size:14px}dt{font-weight:750;color:#35536b;margin-top:14px}dd{margin:4px 0 10px}ul{padding-left:20px;margin:5px 0}code{font-family:Consolas,monospace;font-size:12px;overflow-wrap:anywhere}pre{background:#102c43;color:#e6f0f7;border-radius:8px;padding:15px;font-size:12px;overflow:auto;white-space:pre-wrap;line-height:1.6}details{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}summary{cursor:pointer;color:var(--brand);font-size:14px;font-weight:650}.subhead{margin:28px 0 16px}.note p{margin-top:0}.note p:last-child{margin-bottom:0}table{border-collapse:collapse;width:100%;font-size:14px;background:white}th,td{text-align:left;border-bottom:1px solid var(--line);padding:12px}th{background:#e7eff3}footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding:24px 0;margin-top:38px}.hidden{display:none!important}@media(max-width:800px){main{padding:18px}.cards{grid-template-columns:1fr}.measure{padding:18px}header{padding:30px 22px}}@media print{body{background:white;font-size:11pt}header{padding:20px;background:white;color:var(--ink)}header p{color:var(--muted)}nav,.search{display:none}.cards{display:block}.measure{break-inside:avoid;margin-bottom:14px}details{display:block}section{break-before:page}pre{color:var(--ink);background:#eee}}
+</style></head><body><header><span class="eyebrow">DataRetail · documentación del modelo</span><h1>Glosario DAX por pestaña</h1><p>Qué calcula cada medida, dónde se utiliza, de qué depende y cómo interpretar su resultado. Basado en las fórmulas del modelo y las referencias de los visuales de <strong>powerbi_dataretail.pbix</strong>.</p><p>36 medidas · 17 originales renombradas · 19 creadas para las pestañas nuevas · 27 de noviembre de 2026</p></header><main>
+<nav><a href="#tab1">1. Resumen Ejecutivo</a><a href="#tab2">2. Ventas por producto</a><a href="#tab3">3. Devoluciones</a><a href="#tab4">4. Stock mensual comparativo</a><a href="#sinuso">Sin uso actual</a><a href="#calendario">Calendario retail</a><a href="#conceptos">Conceptos DAX</a></nav>
+<div class="note"><p><strong>Cómo leer el glosario.</strong> La tabla indicada en cada ficha es donde se guarda la medida; no necesariamente es la fuente de sus datos. Por ejemplo, varias medidas guardadas en <code>DimDate</code> suman ventas, devoluciones o inventario.</p><p>Las fórmulas DAX son las vigentes. Los nombres de funciones (<code>SUM</code>, <code>CALCULATE</code>, etc.) y los nombres técnicos de tablas y campos se mantienen como están en el modelo. <strong>Vacío</strong> significa <code>BLANK()</code>; no siempre equivale a cero. Los totales se recalculan en su contexto, por lo que un porcentaje o un saldo no necesariamente suma sus filas.</p></div>
+<input class="search" id="search" type="search" placeholder="Buscar una medida, una función o una regla…" aria-label="Buscar en el glosario">
+<section id="tab1"><div class="sectionHead"><span class="eyebrow">Pestaña 1</span><h2>Resumen Ejecutivo</h2><p>Indicadores generales de ventas, devoluciones y último corte de inventario. El rango de fechas es calendario; las fechas de ventas, devolución e inventario se filtran por sus relaciones respectivas.</p><p class="meta">15 medidas utilizadas directamente · 2 auxiliares</p></div><div class="cards"><article class="measure" data-search="ventas netas clp factsales suma el importe neto de las ventas en pesos chilenos. devuelve cero si no hay valores. el nombre “netas” proviene del campo net_amount_clp; esta medida no resta los reembolsos de factreturns. ticket promedio clp ventas después de devoluciones clp">
+ <div class="tags"><span>FactSales</span><span>Pesos chilenos (CLP)</span><span>Medida original, renombrada</span></div>
+ <h3>Ventas netas CLP</h3><p>Suma el importe neto de las ventas en pesos chilenos. Devuelve cero si no hay valores.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Ventas netas (CLP)</li><li>Gráfico de líneas: Ventas mensuales</li></ul></dd>
+ <dt>Depende de</dt><dd>Campos de la fuente; no llama otras medidas.</dd>
+ <dt>Campos directos</dt><dd><code>FactSales[net_amount_clp]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Ticket promedio CLP</code>, <code>Ventas después de devoluciones CLP</code></dd>
+ <dt>Regla de lectura</dt><dd>El nombre “netas” proviene del campo net_amount_clp; esta medida no resta los reembolsos de FactReturns.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Ventas netas CLP =
+COALESCE(SUM(FactSales[net_amount_clp]), 0)</code></pre></details></article><article class="measure" data-search="transacciones factsales cuenta los identificadores distintos de venta. devuelve cero sin ventas. cuenta sale_id; su interpretación como ticket depende del grano de la fuente. ticket promedio clp">
+ <div class="tags"><span>FactSales</span><span>Unidades / conteo</span><span>Medida original, renombrada</span></div>
+ <h3>Transacciones</h3><p>Cuenta los identificadores distintos de venta. Devuelve cero sin ventas.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Transacciones</li></ul></dd>
+ <dt>Depende de</dt><dd>Campos de la fuente; no llama otras medidas.</dd>
+ <dt>Campos directos</dt><dd><code>FactSales[sale_id]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Ticket promedio CLP</code></dd>
+ <dt>Regla de lectura</dt><dd>Cuenta sale_id; su interpretación como ticket depende del grano de la fuente.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Transacciones =
+COALESCE(DISTINCTCOUNT(FactSales[sale_id]), 0)</code></pre></details></article><article class="measure" data-search="unidades vendidas factsales suma las cantidades vendidas. devuelve cero sin datos. respeta los filtros de fecha, tienda y producto. unidades de todos los productos participación de unidades unidades sin producto identificado posición del producto producto más vendido">
+ <div class="tags"><span>FactSales</span><span>Unidades / conteo</span><span>Medida original, renombrada</span></div>
+ <h3>Unidades vendidas</h3><p>Suma las cantidades vendidas. Devuelve cero sin datos.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Gráfico de barras: Unidades vendidas por producto</li></ul></dd>
+ <dt>Depende de</dt><dd>Campos de la fuente; no llama otras medidas.</dd>
+ <dt>Campos directos</dt><dd><code>FactSales[quantity]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Unidades de todos los productos</code>, <code>Participación de unidades</code>, <code>Unidades sin producto identificado</code>, <code>Posición del producto</code>, <code>Producto más vendido</code></dd>
+ <dt>Regla de lectura</dt><dd>Respeta los filtros de fecha, tienda y producto.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Unidades vendidas =
+COALESCE(SUM(FactSales[quantity]), 0)</code></pre></details></article><article class="measure" data-search="ticket promedio clp factsales divide las ventas por las transacciones y calcula un importe entero. sin transacciones devuelve vacío. la fórmula resuelve los empates de media unidad hacia el entero par; no es un promedio simple de las filas.">
+ <div class="tags"><span>FactSales</span><span>Pesos chilenos (CLP)</span><span>Medida original, renombrada</span></div>
+ <h3>Ticket promedio CLP</h3><p>Divide las ventas por las transacciones y calcula un importe entero.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Ticket promedio (CLP)</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Transacciones</code>, <code>Ventas netas CLP</code></dd>
+ 
+ 
+ <dt>Regla de lectura</dt><dd>Sin transacciones devuelve vacío. La fórmula resuelve los empates de media unidad hacia el entero par; no es un promedio simple de las filas.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Ticket promedio CLP =
+VAR N = [Transacciones]
+VAR Whole = QUOTIENT([Ventas netas CLP], MAX(N, 1))
+VAR Remainder = MOD([Ventas netas CLP], MAX(N, 1))
+RETURN IF(N = 0, BLANK(),
+    Whole + IF(Remainder * 2 &gt; N || (Remainder * 2 = N &amp;&amp; MOD(Whole, 2) = 1), 1, 0))</code></pre></details></article><article class="measure" data-search="participación de unidades factsales divide las unidades del contexto actual por las unidades de todos los productos. en la tarjeta general puede mostrar 100 %. en cada producto representa su participación en unidades dentro del período y las tiendas seleccionadas.">
+ <div class="tags"><span>FactSales</span><span>Porcentaje</span><span>Medida original, renombrada</span></div>
+ <h3>Participación de unidades</h3><p>Divide las unidades del contexto actual por las unidades de todos los productos.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Gráfico de barras: Unidades vendidas por producto</li><li>Tarjeta: Participación en unidades</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Unidades vendidas</code>, <code>Unidades de todos los productos</code></dd>
+ 
+ 
+ <dt>Regla de lectura</dt><dd>En la tarjeta general puede mostrar 100 %. En cada producto representa su participación en unidades dentro del período y las tiendas seleccionadas.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Participación de unidades =
+DIVIDE([Unidades vendidas], [Unidades de todos los productos])</code></pre></details></article><article class="measure" data-search="cobertura de productos factsales calcula la proporción de unidades que no pertenecen al producto 0. fórmula conceptual: (unidades totales − unidades sin identificar) / unidades totales. sin denominador válido, divide devuelve vacío.">
+ <div class="tags"><span>FactSales</span><span>Porcentaje</span><span>Medida original, renombrada</span></div>
+ <h3>Cobertura de productos</h3><p>Calcula la proporción de unidades que no pertenecen al producto 0.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Unidades con producto identificado</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Unidades de todos los productos</code>, <code>Unidades sin producto identificado</code></dd>
+ 
+ 
+ <dt>Regla de lectura</dt><dd>Fórmula conceptual: (unidades totales − unidades sin identificar) / unidades totales. Sin denominador válido, DIVIDE devuelve vacío.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Cobertura de productos =
+DIVIDE([Unidades de todos los productos] - [Unidades sin producto identificado], [Unidades de todos los productos])</code></pre></details></article><article class="measure" data-search="posición del producto factsales asigna el puesto de un producto según unidades vendidas, de mayor a menor. compara contra todos los productos identificados. en empates gana el product_id menor. devuelve vacío para el producto 0, múltiples productos en el contexto o unidades no positivas.">
+ <div class="tags"><span>FactSales</span><span>Unidades / conteo</span><span>Medida original, renombrada</span></div>
+ <h3>Posición del producto</h3><p>Asigna el puesto de un producto según unidades vendidas, de mayor a menor.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Gráfico de barras: Unidades vendidas por producto</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Unidades vendidas</code></dd>
+ <dt>Campos directos</dt><dd><code>DimProduct[product_id]</code></dd>
+ 
+ <dt>Regla de lectura</dt><dd>Compara contra todos los productos identificados. En empates gana el product_id menor. Devuelve vacío para el producto 0, múltiples productos en el contexto o unidades no positivas.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Posición del producto =
+VAR CurrentId = SELECTEDVALUE(DimProduct[product_id])
+VAR CurrentUnits = [Unidades vendidas]
+VAR Candidates = ADDCOLUMNS(
+    FILTER(ALL(DimProduct), DimProduct[product_id] &lt;&gt; 0),
+    &quot;@Units&quot;, VAR CandidateId = DimProduct[product_id]
+        RETURN CALCULATE([Unidades vendidas], REMOVEFILTERS(DimProduct), DimProduct[product_id] = CandidateId)
+)
+RETURN IF(NOT ISBLANK(CurrentId) &amp;&amp; CurrentId &lt;&gt; 0 &amp;&amp; CurrentUnits &gt; 0,
+    1 + COUNTROWS(FILTER(Candidates,
+        [@Units] &gt; CurrentUnits || ([@Units] = CurrentUnits &amp;&amp; DimProduct[product_id] &lt; CurrentId))))</code></pre></details></article><article class="measure" data-search="producto más vendido factsales devuelve el nombre del producto identificado con más unidades vendidas. ignora filtros de producto para buscar el líder; mantiene tienda y fecha. desempata por product_id ascendente. si no encuentra unidades positivas muestra “sin productos para este período”.">
+ <div class="tags"><span>FactSales</span><span>Texto</span><span>Medida original, renombrada</span></div>
+ <h3>Producto más vendido</h3><p>Devuelve el nombre del producto identificado con más unidades vendidas.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Producto líder en unidades</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Unidades vendidas</code></dd>
+ <dt>Campos directos</dt><dd><code>DimProduct[product_id]</code>, <code>DimProduct[name]</code></dd>
+ 
+ <dt>Regla de lectura</dt><dd>Ignora filtros de producto para buscar el líder; mantiene tienda y fecha. Desempata por product_id ascendente. Si no encuentra unidades positivas muestra “Sin productos para este período”.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Producto más vendido =
+VAR Candidates = ADDCOLUMNS(
+    FILTER(ALL(DimProduct), DimProduct[product_id] &lt;&gt; 0),
+    &quot;@Units&quot;, VAR CandidateId = DimProduct[product_id]
+        RETURN CALCULATE([Unidades vendidas], REMOVEFILTERS(DimProduct), DimProduct[product_id] = CandidateId)
+)
+VAR Winner = TOPN(1, FILTER(Candidates, [@Units] &gt; 0), [@Units], DESC, DimProduct[product_id], ASC)
+RETURN COALESCE(CONCATENATEX(Winner, DimProduct[name], &quot;&quot;), &quot;Sin productos para este período&quot;)</code></pre></details></article><article class="measure" data-search="devoluciones dimdate cuenta identificadores distintos de devolución y sustituye el resultado vacío por cero. se filtra por fecha de devolución mediante la relación de factreturns con dimdate.">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida original, renombrada</span></div>
+ <h3>Devoluciones</h3><p>Cuenta identificadores distintos de devolución y sustituye el resultado vacío por cero.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Devoluciones</li></ul></dd>
+ <dt>Depende de</dt><dd>Campos de la fuente; no llama otras medidas.</dd>
+ <dt>Campos directos</dt><dd><code>FactReturns[return_id]</code></dd>
+ 
+ <dt>Regla de lectura</dt><dd>Se filtra por fecha de devolución mediante la relación de FactReturns con DimDate.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Devoluciones =
+COALESCE(DISTINCTCOUNT(FactReturns[return_id]), 0)</code></pre></details></article><article class="measure" data-search="unidades devueltas dimdate suma las cantidades devueltas y sustituye el vacío por cero. no equivale al número de devoluciones: un evento puede devolver más de una unidad.">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida original, renombrada</span></div>
+ <h3>Unidades devueltas</h3><p>Suma las cantidades devueltas y sustituye el vacío por cero.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Unidades devueltas</li></ul></dd>
+ <dt>Depende de</dt><dd>Campos de la fuente; no llama otras medidas.</dd>
+ <dt>Campos directos</dt><dd><code>FactReturns[quantity]</code></dd>
+ 
+ <dt>Regla de lectura</dt><dd>No equivale al número de devoluciones: un evento puede devolver más de una unidad.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Unidades devueltas =
+COALESCE(SUM(FactReturns[quantity]), 0)</code></pre></details></article><article class="measure" data-search="reembolsos clp dimdate suma los importes reembolsados en pesos chilenos y sustituye el vacío por cero. el período corresponde a la fecha de devolución. ventas después de devoluciones clp">
+ <div class="tags"><span>DimDate</span><span>Pesos chilenos (CLP)</span><span>Medida original, renombrada</span></div>
+ <h3>Reembolsos CLP</h3><p>Suma los importes reembolsados en pesos chilenos y sustituye el vacío por cero.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Reembolsos (CLP)</li></ul></dd>
+ <dt>Depende de</dt><dd>Campos de la fuente; no llama otras medidas.</dd>
+ <dt>Campos directos</dt><dd><code>FactReturns[refund_clp]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Ventas después de devoluciones CLP</code></dd>
+ <dt>Regla de lectura</dt><dd>El período corresponde a la fecha de devolución.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Reembolsos CLP =
+COALESCE(SUM(FactReturns[refund_clp]), 0)</code></pre></details></article><article class="measure" data-search="ventas después de devoluciones clp dimdate resta los reembolsos del período a las ventas netas del período. ventas y devoluciones usan sus propias fechas. no reconstruye la rentabilidad de una cohorte de ventas ni resta solo devoluciones originadas por las ventas seleccionadas.">
+ <div class="tags"><span>DimDate</span><span>Pesos chilenos (CLP)</span><span>Medida original, renombrada</span></div>
+ <h3>Ventas después de devoluciones CLP</h3><p>Resta los reembolsos del período a las ventas netas del período.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Ventas después de devoluciones (CLP)</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Ventas netas CLP</code>, <code>Reembolsos CLP</code></dd>
+ 
+ 
+ <dt>Regla de lectura</dt><dd>Ventas y devoluciones usan sus propias fechas. No reconstruye la rentabilidad de una cohorte de ventas ni resta solo devoluciones originadas por las ventas seleccionadas.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Ventas después de devoluciones CLP =
+[Ventas netas CLP] - [Reembolsos CLP]</code></pre></details></article><article class="measure" data-search="última fecha de inventario dimdate obtiene la fecha máxima de corte de inventario en el contexto seleccionado. si el período seleccionado no incluye un corte, devuelve vacío; no busca automáticamente un corte anterior al período. stock disponible combinaciones tienda y producto sin stock">
+ <div class="tags"><span>DimDate</span><span>Fecha</span><span>Medida original, renombrada</span></div>
+ <h3>Última fecha de inventario</h3><p>Obtiene la fecha máxima de corte de inventario en el contexto seleccionado.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Última fecha de inventario</li></ul></dd>
+ <dt>Depende de</dt><dd>Campos de la fuente; no llama otras medidas.</dd>
+ <dt>Campos directos</dt><dd><code>FactInventory[snapshot_date]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Stock disponible</code>, <code>Combinaciones tienda y producto sin stock</code></dd>
+ <dt>Regla de lectura</dt><dd>Si el período seleccionado no incluye un corte, devuelve vacío; no busca automáticamente un corte anterior al período.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Última fecha de inventario =
+MAX(FactInventory[snapshot_date])</code></pre></details></article><article class="measure" data-search="stock disponible dimdate suma el stock de la última fecha de inventario seleccionada. elimina los filtros del calendario después de fijar la fecha de corte. no suma los saldos de distintos meses ni arrastra un saldo si no hay un corte en el período.">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida original, renombrada</span></div>
+ <h3>Stock disponible</h3><p>Suma el stock de la última fecha de inventario seleccionada.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Stock disponible</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Última fecha de inventario</code></dd>
+ <dt>Campos directos</dt><dd><code>FactInventory[on_hand_units]</code>, <code>FactInventory[snapshot_date]</code></dd>
+ 
+ <dt>Regla de lectura</dt><dd>Elimina los filtros del calendario después de fijar la fecha de corte. No suma los saldos de distintos meses ni arrastra un saldo si no hay un corte en el período.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Stock disponible =
+VAR FechaCorte = [Última fecha de inventario]
+RETURN IF(ISBLANK(FechaCorte), BLANK(),
+    CALCULATE(SUM(FactInventory[on_hand_units]),
+        REMOVEFILTERS(DimDate), FactInventory[snapshot_date] = FechaCorte))</code></pre></details></article><article class="measure" data-search="combinaciones tienda y producto sin stock dimdate cuenta filas de inventario con stock cero en la última fecha de corte seleccionada. la unidad contada es una combinación tienda/producto según el grano de factinventory; no es el número de sku distintos en toda la empresa.">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida original, renombrada</span></div>
+ <h3>Combinaciones tienda y producto sin stock</h3><p>Cuenta filas de inventario con stock cero en la última fecha de corte seleccionada.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Productos sin stock por tienda</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Última fecha de inventario</code></dd>
+ <dt>Campos directos</dt><dd><code>FactInventory[snapshot_date]</code>, <code>FactInventory[on_hand_units]</code></dd>
+ 
+ <dt>Regla de lectura</dt><dd>La unidad contada es una combinación tienda/producto según el grano de FactInventory; no es el número de SKU distintos en toda la empresa.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Combinaciones tienda y producto sin stock =
+VAR FechaCorte = [Última fecha de inventario]
+RETURN IF(ISBLANK(FechaCorte), BLANK(),
+    CALCULATE(COUNTROWS(FactInventory),
+        REMOVEFILTERS(DimDate), FactInventory[snapshot_date] = FechaCorte,
+        FactInventory[on_hand_units] = 0))</code></pre></details></article></div><h3 class="subhead">Auxiliares de esta pestaña</h3><div class="cards"><article class="measure" data-search="unidades de todos los productos factsales calcula las unidades vendidas ignorando los filtros de dimproduct. es el denominador de participación y cobertura. conserva filtros de tienda y fecha, pero elimina también los de categoría y sku. participación de unidades cobertura de productos">
+ <div class="tags"><span>FactSales</span><span>Unidades / conteo</span><span>Medida original, renombrada</span><span class="aux">Auxiliar</span></div>
+ <h3>Unidades de todos los productos</h3><p>Calcula las unidades vendidas ignorando los filtros de DimProduct.</p>
+ <dl><dt>Dónde se usa</dt><dd>No tiene un visual propio en esta pestaña; alimenta los cálculos indicados abajo.</dd>
+ <dt>Depende de</dt><dd><code>Unidades vendidas</code></dd>
+ 
+ <dt>Alimenta a</dt><dd><code>Participación de unidades</code>, <code>Cobertura de productos</code></dd>
+ <dt>Regla de lectura</dt><dd>Es el denominador de participación y cobertura. Conserva filtros de tienda y fecha, pero elimina también los de categoría y SKU.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Unidades de todos los productos =
+CALCULATE([Unidades vendidas], REMOVEFILTERS(DimProduct))</code></pre></details></article><article class="measure" data-search="unidades sin producto identificado factsales cuenta unidades asociadas al producto 0, eliminando previamente los filtros de producto. no detecta por sí sola cualquier clave inexistente: la regla implementada usa específicamente product_id = 0. cobertura de productos">
+ <div class="tags"><span>FactSales</span><span>Unidades / conteo</span><span>Medida original, renombrada</span><span class="aux">Auxiliar</span></div>
+ <h3>Unidades sin producto identificado</h3><p>Cuenta unidades asociadas al producto 0, eliminando previamente los filtros de producto.</p>
+ <dl><dt>Dónde se usa</dt><dd>No tiene un visual propio en esta pestaña; alimenta los cálculos indicados abajo.</dd>
+ <dt>Depende de</dt><dd><code>Unidades vendidas</code></dd>
+ <dt>Campos directos</dt><dd><code>DimProduct[product_id]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Cobertura de productos</code></dd>
+ <dt>Regla de lectura</dt><dd>No detecta por sí sola cualquier clave inexistente: la regla implementada usa específicamente product_id = 0.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Unidades sin producto identificado =
+CALCULATE([Unidades vendidas], REMOVEFILTERS(DimProduct), DimProduct[product_id] = 0)</code></pre></details></article></div></section><section id="tab2"><div class="sectionHead"><span class="eyebrow">Pestaña 2</span><h2>Ventas por producto</h2><p>Filtros por año retail, semana retail, tienda, producto y categoría. Incluye ventas, unidades, comparación interanual y detalle por producto.</p><p class="meta">4 medidas utilizadas directamente · 0 auxiliares</p></div><div class="cards"><article class="measure" data-search="ventas de productos dimdate suma los importes netos de venta para analizar productos y semanas retail. tiene el mismo campo base que ventas netas clp, pero utiliza sum sin coalesce: sin filas deja vacío. no resta devoluciones. ventas año anterior retail variación ventas retail %">
+ <div class="tags"><span>DimDate</span><span>Pesos chilenos (CLP)</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Ventas de productos</h3><p>Suma los importes netos de venta para analizar productos y semanas retail.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Ventas (CLP)</li><li>Tabla de detalle: Detalle de ventas por producto</li><li>Gráfico de líneas: Ventas por semana retail · año seleccionado y año anterior</li><li>Gráfico de barras: Ventas por producto · selecciona para filtrar</li></ul></dd>
+ <dt>Depende de</dt><dd>Campos de la fuente; no llama otras medidas.</dd>
+ <dt>Campos directos</dt><dd><code>FactSales[net_amount_clp]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Ventas año anterior retail</code>, <code>Variación ventas retail %</code></dd>
+ <dt>Regla de lectura</dt><dd>Tiene el mismo campo base que Ventas netas CLP, pero utiliza SUM sin COALESCE: sin filas deja vacío. No resta devoluciones.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Ventas de productos =
+SUM(FactSales[net_amount_clp])</code></pre></details></article><article class="measure" data-search="unidades de productos dimdate suma las unidades vendidas en el contexto de productos seleccionado. usa sum sin convertir automáticamente el vacío a cero. unidades año anterior retail">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Unidades de productos</h3><p>Suma las unidades vendidas en el contexto de productos seleccionado.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tabla de detalle: Detalle de ventas por producto</li><li>Tarjeta: Unidades vendidas</li><li>Gráfico de barras: Ventas por producto · selecciona para filtrar</li></ul></dd>
+ <dt>Depende de</dt><dd>Campos de la fuente; no llama otras medidas.</dd>
+ <dt>Campos directos</dt><dd><code>FactSales[quantity]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Unidades año anterior retail</code></dd>
+ <dt>Regla de lectura</dt><dd>Usa SUM sin convertir automáticamente el vacío a cero.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Unidades de productos =
+SUM(FactSales[quantity])</code></pre></details></article><article class="measure" data-search="ventas año anterior retail dimdate recalcula las ventas en las fechas equivalentes del año retail anterior. usa fechacomparableaa y treatas. exige un día comparable por cada día actual y al menos una fila de ventas en el período anterior a nivel global; luego aplica los filtros actuales de producto y tienda. no desplaza simplemente 365 días. variación ventas retail %">
+ <div class="tags"><span>DimDate</span><span>Pesos chilenos (CLP)</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Ventas año anterior retail</h3><p>Recalcula las ventas en las fechas equivalentes del año retail anterior.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Ventas año anterior (CLP)</li><li>Tabla de detalle: Detalle de ventas por producto</li><li>Gráfico de líneas: Ventas por semana retail · año seleccionado y año anterior</li><li>Gráfico de barras: Ventas por producto · selecciona para filtrar</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Ventas de productos</code></dd>
+ <dt>Campos directos</dt><dd><code>DimDate[FechaComparableAA]</code>, <code>DimDate[Date]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Variación ventas retail %</code></dd>
+ <dt>Regla de lectura</dt><dd>Usa FechaComparableAA y TREATAS. Exige un día comparable por cada día actual y al menos una fila de ventas en el período anterior a nivel global; luego aplica los filtros actuales de producto y tienda. No desplaza simplemente 365 días.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Ventas año anterior retail =
+VAR FechasAA = SELECTCOLUMNS(FILTER(VALUES(DimDate[FechaComparableAA]),NOT ISBLANK(DimDate[FechaComparableAA])),&quot;F&quot;,DimDate[FechaComparableAA])
+VAR DiasActuales = COUNTROWS(VALUES(DimDate[Date]))
+VAR HayBase = CALCULATE(COUNTROWS(FactSales),REMOVEFILTERS(),TREATAS(FechasAA,DimDate[Date]))
+RETURN IF(COUNTROWS(FechasAA) &lt;&gt; DiasActuales || HayBase = 0, BLANK(),CALCULATE([Ventas de productos],REMOVEFILTERS(DimDate),TREATAS(FechasAA,DimDate[Date])))</code></pre></details></article><article class="measure" data-search="variación ventas retail % dimdate calcula (ventas actuales − ventas del año anterior retail) / ventas del año anterior retail. es una variación porcentual de importes. si el año anterior está vacío o es cero, devuelve vacío.">
+ <div class="tags"><span>DimDate</span><span>Porcentaje</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Variación ventas retail %</h3><p>Calcula (ventas actuales − ventas del año anterior retail) / ventas del año anterior retail.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tabla de detalle: Detalle de ventas por producto</li><li>Tarjeta: Variación interanual</li><li>Gráfico de barras: Ventas por producto · selecciona para filtrar</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Ventas año anterior retail</code>, <code>Ventas de productos</code></dd>
+ 
+ 
+ <dt>Regla de lectura</dt><dd>Es una variación porcentual de importes. Si el año anterior está vacío o es cero, devuelve vacío.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Variación ventas retail % =
+VAR AA=[Ventas año anterior retail] RETURN IF(NOT ISBLANK(AA),DIVIDE([Ventas de productos]-AA,AA))</code></pre></details></article></div></section><section id="tab3"><div class="sectionHead"><span class="eyebrow">Pestaña 3</span><h2>Devoluciones</h2><p>Filtros por año retail, semana retail, tienda y producto. Muestra eventos, unidades devueltas, reembolsos y comparación por semanas. No se muestran motivos porque la fuente no los registra.</p><p class="meta">5 medidas utilizadas directamente · 0 auxiliares</p></div><div class="cards"><article class="measure" data-search="devoluciones del período dimdate cuenta los identificadores distintos de devolución en el período. a diferencia de devoluciones, no aplica coalesce. la fecha de análisis es return_date, no sale_date. devoluciones año anterior retail variación devoluciones retail % devoluciones sin motivo">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Devoluciones del período</h3><p>Cuenta los identificadores distintos de devolución en el período.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Gráfico de líneas: Devoluciones por semana retail</li><li>Tarjeta: Devoluciones</li></ul></dd>
+ <dt>Depende de</dt><dd>Campos de la fuente; no llama otras medidas.</dd>
+ <dt>Campos directos</dt><dd><code>FactReturns[return_id]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Devoluciones año anterior retail</code>, <code>Variación devoluciones retail %</code>, <code>Devoluciones sin motivo</code></dd>
+ <dt>Regla de lectura</dt><dd>A diferencia de Devoluciones, no aplica COALESCE. La fecha de análisis es return_date, no sale_date.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Devoluciones del período =
+DISTINCTCOUNT(FactReturns[return_id])</code></pre></details></article><article class="measure" data-search="unidades devueltas del período dimdate suma las cantidades de las devoluciones seleccionadas. usa sum sin reemplazar un resultado vacío. en el detalle calcula las unidades de cada devolución.">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Unidades devueltas del período</h3><p>Suma las cantidades de las devoluciones seleccionadas.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Gráfico de barras: Unidades devueltas por producto</li><li>Tabla de detalle: Detalle de devoluciones</li><li>Tarjeta: Unidades devueltas</li></ul></dd>
+ <dt>Depende de</dt><dd>Campos de la fuente; no llama otras medidas.</dd>
+ <dt>Campos directos</dt><dd><code>FactReturns[quantity]</code></dd>
+ 
+ <dt>Regla de lectura</dt><dd>Usa SUM sin reemplazar un resultado vacío. En el detalle calcula las unidades de cada devolución.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Unidades devueltas del período =
+SUM(FactReturns[quantity])</code></pre></details></article><article class="measure" data-search="reembolsos del período dimdate suma los pesos reembolsados por las devoluciones seleccionadas. usa sum sin reemplazar un resultado vacío. reembolsos año anterior retail">
+ <div class="tags"><span>DimDate</span><span>Pesos chilenos (CLP)</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Reembolsos del período</h3><p>Suma los pesos reembolsados por las devoluciones seleccionadas.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tabla de detalle: Detalle de devoluciones</li><li>Tarjeta: Reembolsos (CLP)</li></ul></dd>
+ <dt>Depende de</dt><dd>Campos de la fuente; no llama otras medidas.</dd>
+ <dt>Campos directos</dt><dd><code>FactReturns[refund_clp]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Reembolsos año anterior retail</code></dd>
+ <dt>Regla de lectura</dt><dd>Usa SUM sin reemplazar un resultado vacío.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Reembolsos del período =
+SUM(FactReturns[refund_clp])</code></pre></details></article><article class="measure" data-search="devoluciones año anterior retail dimdate cuenta las devoluciones de las mismas semanas y días del año retail anterior. aplica la misma comprobación de fechas comparables y existencia de base que la comparación de ventas, usando factreturns. variación devoluciones retail %">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Devoluciones año anterior retail</h3><p>Cuenta las devoluciones de las mismas semanas y días del año retail anterior.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Gráfico de líneas: Devoluciones por semana retail</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Devoluciones del período</code></dd>
+ <dt>Campos directos</dt><dd><code>DimDate[FechaComparableAA]</code>, <code>DimDate[Date]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Variación devoluciones retail %</code></dd>
+ <dt>Regla de lectura</dt><dd>Aplica la misma comprobación de fechas comparables y existencia de base que la comparación de ventas, usando FactReturns.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Devoluciones año anterior retail =
+VAR FechasAA = SELECTCOLUMNS(FILTER(VALUES(DimDate[FechaComparableAA]),NOT ISBLANK(DimDate[FechaComparableAA])),&quot;F&quot;,DimDate[FechaComparableAA])
+VAR DiasActuales = COUNTROWS(VALUES(DimDate[Date]))
+VAR HayBase = CALCULATE(COUNTROWS(FactReturns),REMOVEFILTERS(),TREATAS(FechasAA,DimDate[Date]))
+RETURN IF(COUNTROWS(FechasAA) &lt;&gt; DiasActuales || HayBase = 0, BLANK(),CALCULATE([Devoluciones del período],REMOVEFILTERS(DimDate),TREATAS(FechasAA,DimDate[Date])))</code></pre></details></article><article class="measure" data-search="variación devoluciones retail % dimdate calcula (devoluciones actuales − devoluciones del año anterior retail) / devoluciones del año anterior retail. compara cantidades de eventos, no porcentajes de unidades devueltas sobre unidades vendidas. sin base válida devuelve vacío.">
+ <div class="tags"><span>DimDate</span><span>Porcentaje</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Variación devoluciones retail %</h3><p>Calcula (devoluciones actuales − devoluciones del año anterior retail) / devoluciones del año anterior retail.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Variación interanual</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Devoluciones año anterior retail</code>, <code>Devoluciones del período</code></dd>
+ 
+ 
+ <dt>Regla de lectura</dt><dd>Compara cantidades de eventos, no porcentajes de unidades devueltas sobre unidades vendidas. Sin base válida devuelve vacío.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Variación devoluciones retail % =
+VAR AA=[Devoluciones año anterior retail] RETURN IF(NOT ISBLANK(AA),DIVIDE([Devoluciones del período]-AA,AA))</code></pre></details></article></div></section><section id="tab4"><div class="sectionHead"><span class="eyebrow">Pestaña 4</span><h2>Stock mensual comparativo</h2><p>Filtros por año calendario, mes, tienda, producto y categoría. Compara saldos de cierre mensual; la variación no representa un libro de movimientos de inventario.</p><p class="meta">6 medidas utilizadas directamente · 1 auxiliares</p></div><div class="cards"><article class="measure" data-search="fecha corte mensual dimdate obtiene la fecha máxima de inventario dentro del mes o período seleccionado. se usa en el detalle mensual, en ayudas del gráfico y como auxiliar para fijar el cierre. stock cierre mensual stock cierre mes anterior productos tienda sin stock">
+ <div class="tags"><span>DimDate</span><span>Fecha</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Fecha corte mensual</h3><p>Obtiene la fecha máxima de inventario dentro del mes o período seleccionado.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Gráfico de líneas: Stock al cierre mensual · año seleccionado y año anterior</li><li>Tabla de detalle: Detalle mensual del stock</li></ul></dd>
+ <dt>Depende de</dt><dd>Campos de la fuente; no llama otras medidas.</dd>
+ <dt>Campos directos</dt><dd><code>FactInventory[snapshot_date]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Stock cierre mensual</code>, <code>Stock cierre mes anterior</code>, <code>Productos tienda sin stock</code></dd>
+ <dt>Regla de lectura</dt><dd>Se usa en el detalle mensual, en ayudas del gráfico y como auxiliar para fijar el cierre.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Fecha corte mensual =
+MAX(FactInventory[snapshot_date])</code></pre></details></article><article class="measure" data-search="stock cierre mensual dimdate suma el saldo de inventario de la última fecha del período seleccionado. en una fila mensual muestra el cierre de ese mes. en una tarjeta anual o total muestra el último corte seleccionado; no suma cierres mensuales. stock mismo mes año anterior stock cierre mes anterior variación mensual del stock variación stock interanual %">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Stock cierre mensual</h3><p>Suma el saldo de inventario de la última fecha del período seleccionado.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Stock al último corte seleccionado</li><li>Gráfico de líneas: Stock al cierre mensual · año seleccionado y año anterior</li><li>Tabla de detalle: Detalle mensual del stock</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Fecha corte mensual</code></dd>
+ <dt>Campos directos</dt><dd><code>FactInventory[on_hand_units]</code>, <code>FactInventory[snapshot_date]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Stock mismo mes año anterior</code>, <code>Stock cierre mes anterior</code>, <code>Variación mensual del stock</code>, <code>Variación stock interanual %</code></dd>
+ <dt>Regla de lectura</dt><dd>En una fila mensual muestra el cierre de ese mes. En una tarjeta anual o total muestra el último corte seleccionado; no suma cierres mensuales.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Stock cierre mensual =
+VAR Corte=[Fecha corte mensual]
+RETURN IF(NOT ISBLANK(Corte), CALCULATE(SUM(FactInventory[on_hand_units]),REMOVEFILTERS(DimDate),FactInventory[snapshot_date]=Corte))</code></pre></details></article><article class="measure" data-search="stock mismo mes año anterior dimdate recalcula el stock de los mismos meses del año calendario anterior. construye claves (year − 1) × 100 + monthnumber, elimina filtros de calendario y aplica esas claves con treatas. conserva tienda y producto. no usa semanas retail. variación stock interanual %">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Stock mismo mes año anterior</h3><p>Recalcula el stock de los mismos meses del año calendario anterior.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Stock mismo mes año anterior</li><li>Gráfico de líneas: Stock al cierre mensual · año seleccionado y año anterior</li><li>Tabla de detalle: Detalle mensual del stock</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Stock cierre mensual</code></dd>
+ <dt>Campos directos</dt><dd><code>DimDate[Year]</code>, <code>DimDate[MonthNumber]</code>, <code>DimDate[YearMonthSort]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Variación stock interanual %</code></dd>
+ <dt>Regla de lectura</dt><dd>Construye claves (Year − 1) × 100 + MonthNumber, elimina filtros de calendario y aplica esas claves con TREATAS. Conserva tienda y producto. No usa semanas retail.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Stock mismo mes año anterior =
+VAR Periodos=SELECTCOLUMNS(SUMMARIZE(DimDate,DimDate[Year],DimDate[MonthNumber]),&quot;P&quot;,(DimDate[Year]-1)*100+DimDate[MonthNumber])
+RETURN CALCULATE([Stock cierre mensual],REMOVEFILTERS(DimDate),TREATAS(Periodos,DimDate[YearMonthSort]))</code></pre></details></article><article class="measure" data-search="variación mensual del stock dimdate resta el saldo del mes anterior al cierre actual, en unidades. si falta cualquiera de los dos cierres devuelve vacío. es una diferencia de saldos, sin desglose de compras, transferencias, ventas o ajustes. en el total compara los dos últimos meses correspondientes al último corte.">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Variación mensual del stock</h3><p>Resta el saldo del mes anterior al cierre actual, en unidades.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Variación vs. mes anterior</li><li>Gráfico de columnas: Cambio del saldo de stock frente al mes anterior</li><li>Tabla de detalle: Detalle mensual del stock</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Stock cierre mensual</code>, <code>Stock cierre mes anterior</code></dd>
+ 
+ 
+ <dt>Regla de lectura</dt><dd>Si falta cualquiera de los dos cierres devuelve vacío. Es una diferencia de saldos, sin desglose de compras, transferencias, ventas o ajustes. En el total compara los dos últimos meses correspondientes al último corte.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Variación mensual del stock =
+VAR Actual=[Stock cierre mensual] VAR Anterior=[Stock cierre mes anterior] RETURN IF(NOT ISBLANK(Actual) &amp;&amp; NOT ISBLANK(Anterior),Actual-Anterior)</code></pre></details></article><article class="measure" data-search="variación stock interanual % dimdate calcula (stock actual − stock del mismo mes del año anterior) / stock del año anterior. es una variación porcentual de saldos. si falta un cierre o el denominador es cero devuelve vacío.">
+ <div class="tags"><span>DimDate</span><span>Porcentaje</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Variación stock interanual %</h3><p>Calcula (stock actual − stock del mismo mes del año anterior) / stock del año anterior.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tarjeta: Variación interanual</li><li>Tabla de detalle: Detalle mensual del stock</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Stock cierre mensual</code>, <code>Stock mismo mes año anterior</code></dd>
+ 
+ 
+ <dt>Regla de lectura</dt><dd>Es una variación porcentual de saldos. Si falta un cierre o el denominador es cero devuelve vacío.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Variación stock interanual % =
+VAR Actual=[Stock cierre mensual] VAR AA=[Stock mismo mes año anterior] RETURN IF(NOT ISBLANK(Actual) &amp;&amp; NOT ISBLANK(AA),DIVIDE(Actual-AA,AA))</code></pre></details></article><article class="measure" data-search="productos tienda sin stock dimdate cuenta combinaciones tienda/producto con stock cero en el corte mensual seleccionado. cuenta filas al grano de inventario. en el total usa el último corte del período, sin acumular eventos de quiebre de meses anteriores.">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Productos tienda sin stock</h3><p>Cuenta combinaciones tienda/producto con stock cero en el corte mensual seleccionado.</p>
+ <dl><dt>Dónde se usa</dt><dd><ul><li>Tabla de detalle: Detalle mensual del stock</li></ul></dd>
+ <dt>Depende de</dt><dd><code>Fecha corte mensual</code></dd>
+ <dt>Campos directos</dt><dd><code>FactInventory[snapshot_date]</code>, <code>FactInventory[on_hand_units]</code></dd>
+ 
+ <dt>Regla de lectura</dt><dd>Cuenta filas al grano de inventario. En el total usa el último corte del período, sin acumular eventos de quiebre de meses anteriores.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Productos tienda sin stock =
+VAR Corte=[Fecha corte mensual]
+RETURN IF(NOT ISBLANK(Corte),CALCULATE(COUNTROWS(FactInventory),REMOVEFILTERS(DimDate),FactInventory[snapshot_date]=Corte,FactInventory[on_hand_units]=0))</code></pre></details></article></div><h3 class="subhead">Auxiliares de esta pestaña</h3><div class="cards"><article class="measure" data-search="stock cierre mes anterior dimdate obtiene el stock del mes calendario inmediatamente anterior al último corte actual. utiliza eomonth para identificar el período anterior. no salta automáticamente a otro mes más antiguo si falta el corte del mes anterior. variación mensual del stock">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida creada para las pestañas nuevas</span><span class="aux">Auxiliar</span></div>
+ <h3>Stock cierre mes anterior</h3><p>Obtiene el stock del mes calendario inmediatamente anterior al último corte actual.</p>
+ <dl><dt>Dónde se usa</dt><dd>No tiene un visual propio en esta pestaña; alimenta los cálculos indicados abajo.</dd>
+ <dt>Depende de</dt><dd><code>Fecha corte mensual</code>, <code>Stock cierre mensual</code></dd>
+ <dt>Campos directos</dt><dd><code>DimDate[YearMonthSort]</code></dd>
+ <dt>Alimenta a</dt><dd><code>Variación mensual del stock</code></dd>
+ <dt>Regla de lectura</dt><dd>Utiliza EOMONTH para identificar el período anterior. No salta automáticamente a otro mes más antiguo si falta el corte del mes anterior.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Stock cierre mes anterior =
+VAR Fecha=[Fecha corte mensual]
+VAR Anterior=EOMONTH(Fecha,-1)
+VAR Periodo=YEAR(Anterior)*100+MONTH(Anterior)
+RETURN IF(NOT ISBLANK(Fecha),CALCULATE([Stock cierre mensual],REMOVEFILTERS(DimDate),DimDate[YearMonthSort]=Periodo))</code></pre></details></article></div></section>
+<section id="sinuso"><div class="sectionHead"><span class="eyebrow">Inventario del modelo</span><h2>Medidas sin uso actual</h2><p>Estas 3 medidas existen, pero no están referenciadas por ningún visual ni por una medida utilizada. No se les atribuye una pestaña en la que no participan. Documentarlas no implica eliminarlas del archivo.</p></div><div class="cards"><article class="measure" data-search="unidades año anterior retail dimdate recalcula las unidades vendidas en las fechas comparables del año retail anterior. está definida en el modelo, pero no está asignada a visuales ni alimenta otra medida utilizada.">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Unidades año anterior retail</h3><p>Recalcula las unidades vendidas en las fechas comparables del año retail anterior.</p>
+ <dl><dt>Dónde se usa</dt><dd>Sin asignación a visuales ni dependencia de medidas utilizadas.</dd>
+ <dt>Depende de</dt><dd><code>Unidades de productos</code></dd>
+ <dt>Campos directos</dt><dd><code>DimDate[FechaComparableAA]</code>, <code>DimDate[Date]</code></dd>
+ 
+ <dt>Regla de lectura</dt><dd>Está definida en el modelo, pero no está asignada a visuales ni alimenta otra medida utilizada.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Unidades año anterior retail =
+VAR FechasAA = SELECTCOLUMNS(FILTER(VALUES(DimDate[FechaComparableAA]),NOT ISBLANK(DimDate[FechaComparableAA])),&quot;F&quot;,DimDate[FechaComparableAA])
+VAR DiasActuales = COUNTROWS(VALUES(DimDate[Date]))
+VAR HayBase = CALCULATE(COUNTROWS(FactSales),REMOVEFILTERS(),TREATAS(FechasAA,DimDate[Date]))
+RETURN IF(COUNTROWS(FechasAA) &lt;&gt; DiasActuales || HayBase = 0, BLANK(),CALCULATE([Unidades de productos],REMOVEFILTERS(DimDate),TREATAS(FechasAA,DimDate[Date])))</code></pre></details></article><article class="measure" data-search="reembolsos año anterior retail dimdate suma reembolsos en las fechas comparables del año retail anterior. está definida en el modelo, pero no está asignada a visuales ni alimenta otra medida utilizada.">
+ <div class="tags"><span>DimDate</span><span>Pesos chilenos (CLP)</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Reembolsos año anterior retail</h3><p>Suma reembolsos en las fechas comparables del año retail anterior.</p>
+ <dl><dt>Dónde se usa</dt><dd>Sin asignación a visuales ni dependencia de medidas utilizadas.</dd>
+ <dt>Depende de</dt><dd><code>Reembolsos del período</code></dd>
+ <dt>Campos directos</dt><dd><code>DimDate[FechaComparableAA]</code>, <code>DimDate[Date]</code></dd>
+ 
+ <dt>Regla de lectura</dt><dd>Está definida en el modelo, pero no está asignada a visuales ni alimenta otra medida utilizada.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Reembolsos año anterior retail =
+VAR FechasAA = SELECTCOLUMNS(FILTER(VALUES(DimDate[FechaComparableAA]),NOT ISBLANK(DimDate[FechaComparableAA])),&quot;F&quot;,DimDate[FechaComparableAA])
+VAR DiasActuales = COUNTROWS(VALUES(DimDate[Date]))
+VAR HayBase = CALCULATE(COUNTROWS(FactReturns),REMOVEFILTERS(),TREATAS(FechasAA,DimDate[Date]))
+RETURN IF(COUNTROWS(FechasAA) &lt;&gt; DiasActuales || HayBase = 0, BLANK(),CALCULATE([Reembolsos del período],REMOVEFILTERS(DimDate),TREATAS(FechasAA,DimDate[Date])))</code></pre></details></article><article class="measure" data-search="devoluciones sin motivo dimdate cuenta devoluciones cuyo campo motivo es “no informado”, respetando los demás filtros. no se utiliza en el informe. se conserva como medida del modelo; la página ya no muestra gráfico, filtro ni columna de motivos. el csv no contiene causas reales de devolución.">
+ <div class="tags"><span>DimDate</span><span>Unidades / conteo</span><span>Medida creada para las pestañas nuevas</span></div>
+ <h3>Devoluciones sin motivo</h3><p>Cuenta devoluciones cuyo campo Motivo es “No informado”, respetando los demás filtros.</p>
+ <dl><dt>Dónde se usa</dt><dd>Sin asignación a visuales ni dependencia de medidas utilizadas.</dd>
+ <dt>Depende de</dt><dd><code>Devoluciones del período</code></dd>
+ <dt>Campos directos</dt><dd><code>FactReturns[Motivo]</code></dd>
+ 
+ <dt>Regla de lectura</dt><dd>No se utiliza en el informe. Se conserva como medida del modelo; la página ya no muestra gráfico, filtro ni columna de motivos. El CSV no contiene causas reales de devolución.</dd></dl>
+ <details><summary>Ver fórmula DAX completa</summary><pre><code>Devoluciones sin motivo =
+CALCULATE([Devoluciones del período],KEEPFILTERS(FactReturns[Motivo]=&quot;No informado&quot;))</code></pre></details></article></div></section>
+<section id="calendario"><div class="sectionHead"><span class="eyebrow">Tabla calculada y columnas auxiliares</span><h2>Calendario retail</h2><p>La comparación de ventas y devoluciones usa semanas retail; el stock usa meses del año calendario.</p></div>
+<div class="note"><p><strong>Inicio del año retail:</strong> primer lunes que cae en enero. La semana va de lunes a domingo. Los días anteriores a ese lunes pertenecen al año retail previo. No se aplica el calendario ISO ni una estructura 4-4-5.</p><p>Primeros lunes: 01/01/2024, 06/01/2025 y 05/01/2026. El año retail puede tener 52 o 53 semanas. Una semana 53 sin equivalente en el año anterior no se fuerza a otra semana.</p><p>El calendario se construye desde las fechas de ventas, devoluciones e inventario: comienza el 1 de enero del año mínimo y termina el domingo anterior al primer lunes del año posterior al máximo. Por ello puede contener fechas sin operaciones. El año retail 2025 va del 06/01/2025 al 04/01/2026.</p></div>
+<table><thead><tr><th>Campo calculado</th><th>Función</th></tr></thead><tbody><tr><td>AnioRetail</td><td>Año comercial asignado según el primer lunes de enero.</td></tr><tr><td>SemanaRetail</td><td>Número de semana desde ese lunes; ordena las semanas dentro del año.</td></tr><tr><td>EtiquetaSemana</td><td>Etiqueta S01, S02… ordenada por SemanaRetail.</td></tr><tr><td>InicioSemana / FinSemana</td><td>Lunes y domingo de la semana correspondiente.</td></tr><tr><td>FechaComparableAA</td><td>Mismo número de semana y mismo día de la semana del año retail anterior; vacío si no existe equivalente.</td></tr><tr><td>Year / Month / MonthNumber</td><td>Año, nombre y número de mes calendario para el análisis mensual.</td></tr><tr><td>YearMonth / YearMonthSort</td><td>Etiqueta año-mes y clave numérica YYYYMM para ordenar y trasladar períodos.</td></tr></tbody></table>
+<details><summary>Ver DAX completo de la tabla DimDate</summary><pre><code>VAR Fechas = UNION(SELECTCOLUMNS(FactSales,&quot;F&quot;,FactSales[sale_date]), SELECTCOLUMNS(FactReturns,&quot;F&quot;,FactReturns[return_date]), SELECTCOLUMNS(FactInventory,&quot;F&quot;,FactInventory[snapshot_date]))
+VAR MinF = MINX(Fechas,[F])
+VAR MaxF = MAXX(Fechas,[F])
+VAR AnioFinal = YEAR(COALESCE(MaxF,DATE(2025,12,31)))
+VAR EneroSiguiente = DATE(AnioFinal+1,1,1)
+VAR FinCalendario = EneroSiguiente + MOD(8-WEEKDAY(EneroSiguiente,2),7)-1
+VAR Base = ADDCOLUMNS(CALENDAR(DATE(YEAR(COALESCE(MinF,DATE(2024,1,1))),1,1),FinCalendario),
+    &quot;Year&quot;,YEAR([Date]),&quot;Month&quot;,FORMAT([Date],&quot;MMM&quot;,&quot;es-CL&quot;),&quot;MonthNumber&quot;,MONTH([Date]),
+    &quot;YearMonth&quot;,FORMAT([Date],&quot;yyyy-MM&quot;),&quot;YearMonthSort&quot;,YEAR([Date])*100+MONTH([Date]),
+    &quot;InicioSemana&quot;,[Date]-WEEKDAY([Date],2)+1,
+    &quot;AnioRetail&quot;,VAR E=DATE(YEAR([Date]),1,1) VAR L=E+MOD(8-WEEKDAY(E,2),7) RETURN YEAR([Date])-IF([Date]&lt;L,1,0))
+VAR Semanas = ADDCOLUMNS(Base,
+    &quot;SemanaRetail&quot;,VAR E=DATE([AnioRetail],1,1) VAR L=E+MOD(8-WEEKDAY(E,2),7) RETURN 1+INT(DIVIDE([Date]-L,7)),
+    &quot;FinSemana&quot;,[InicioSemana]+6)
+RETURN ADDCOLUMNS(Semanas,
+    &quot;EtiquetaSemana&quot;,&quot;S&quot; &amp; FORMAT([SemanaRetail],&quot;00&quot;),
+    &quot;FechaComparableAA&quot;,VAR E=DATE([AnioRetail]-1,1,1) VAR L=E+MOD(8-WEEKDAY(E,2),7)
+       VAR E2=DATE([AnioRetail],1,1) VAR L2=E2+MOD(8-WEEKDAY(E2,2),7)
+       VAR F=L+([SemanaRetail]-1)*7+WEEKDAY([Date],2)-1 RETURN IF(F&lt;L2,F,BLANK()))</code></pre></details></section>
+<section id="conceptos"><div class="sectionHead"><span class="eyebrow">Lectura de las fórmulas</span><h2>Conceptos y funciones DAX</h2></div><table><thead><tr><th>Función o concepto</th><th>Para qué se usa aquí</th></tr></thead><tbody><tr><td><code>SUM</code></td><td>Sumar importes o cantidades.</td></tr><tr><td><code>DISTINCTCOUNT</code></td><td>Contar identificadores distintos de venta o devolución.</td></tr><tr><td><code>COALESCE</code></td><td>Sustituir un resultado vacío por cero o por un texto.</td></tr><tr><td><code>CALCULATE</code></td><td>Recalcular una medida con filtros modificados.</td></tr><tr><td><code>REMOVEFILTERS / ALL</code></td><td>Quitar filtros de producto o calendario; en ALL(DimProduct), obtener también el conjunto de productos candidatos.</td></tr><tr><td><code>KEEPFILTERS</code></td><td>Añadir una condición conservando la intersección con filtros existentes.</td></tr><tr><td><code>DIVIDE</code></td><td>Dividir controlando denominadores cero o vacíos.</td></tr><tr><td><code>TREATAS</code></td><td>Aplicar una lista de fechas o claves año-mes como filtro del calendario.</td></tr><tr><td><code>VALUES / SELECTCOLUMNS</code></td><td>Obtener los valores distintos del contexto y proyectar las fechas comparables.</td></tr><tr><td><code>VAR / RETURN</code></td><td>Guardar resultados intermedios y devolver el cálculo final.</td></tr><tr><td><code>ADDCOLUMNS / FILTER</code></td><td>Construir candidatos para ranking y columnas del calendario, y aplicar condiciones a esas tablas.</td></tr><tr><td><code>TOPN / CONCATENATEX</code></td><td>Elegir el producto líder y devolver su nombre.</td></tr><tr><td><code>SELECTEDVALUE</code></td><td>Detectar un único producto en el contexto actual.</td></tr><tr><td><code>EOMONTH</code></td><td>Encontrar el mes anterior a la fecha de corte.</td></tr><tr><td><code>WEEKDAY / CALENDAR</code></td><td>Identificar lunes y domingos y construir el calendario continuo.</td></tr><tr><td><code>BLANK / ISBLANK</code></td><td>Representar y detectar ausencia de dato o de comparación válida.</td></tr><tr><td><code>QUOTIENT / MOD</code></td><td>Separar cociente y resto para el redondeo del ticket promedio.</td></tr><tr><td><code>Contexto de filtro</code></td><td>Conjunto de fechas, tiendas, productos y demás selecciones que afecta cada cálculo.</td></tr></tbody></table></section>
+<footer>Fuente técnica: medidas y tabla calculada del modelo local de Power BI; ubicación de uso obtenida de la definición vigente de los visuales. El gráfico, filtro y columna de motivos se retiraron de la página Devoluciones. El campo técnico de respaldo y su medida no utilizada permanecen en el modelo.</footer></main>
+<script>document.getElementById('search').addEventListener('input',function(){const q=this.value.toLocaleLowerCase('es');document.querySelectorAll('.measure').forEach(e=>{e.classList.toggle('hidden',!e.textContent.toLocaleLowerCase('es').includes(q))});});</script></body></html>
