@@ -25,7 +25,18 @@ try {
             $comandoPython = Get-Command python -ErrorAction SilentlyContinue
             if ($comandoPython -and $comandoPython.Source -notlike '*WindowsApps*') { $PythonBase = $comandoPython.Source }
         }
-        if (-not $PythonBase) { throw 'Instala Python 3.12 o posterior (probado en 3.12 y 3.14) y vuelve a preparar el entorno.' }
+        if (-not $PythonBase) {
+            $pythonCodex = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'
+            if (Test-Path -LiteralPath $pythonCodex) { $PythonBase = $pythonCodex }
+        }
+        if (-not $PythonBase) {
+            $carpetaPython = Join-Path $env:LOCALAPPDATA 'Programs\Python'
+            $pythonLocal = Get-ChildItem -LiteralPath $carpetaPython -Filter python.exe -Recurse -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -notmatch '\\Scripts\\' } |
+                Sort-Object FullName -Descending | Select-Object -First 1
+            if ($pythonLocal) { $PythonBase = $pythonLocal.FullName }
+        }
+        if (-not $PythonBase) { throw 'No se encontro Python 3.12 o posterior. Instale Python desde python.org marcando Add Python to PATH y vuelva a ejecutar este archivo.' }
         & $PythonBase @argumentos -c 'import sys; sys.exit(0 if sys.version_info >= (3,12) else 1)'
         if ($LASTEXITCODE -ne 0) { throw 'La version de Python no es compatible.' }
         & $PythonBase @argumentos -m venv (Join-Path $raizProyecto '.venv')
@@ -37,7 +48,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo registrar el kernel local.' }
     & $pythonEntorno -c 'import pandas, sqlalchemy, jupyterlab, nbformat, nbclient, ipykernel, pyarrow'
     if ($LASTEXITCODE -ne 0) { throw 'Las dependencias no se pueden importar.' }
-    Write-Host 'ENTORNO PREPARADO. Ya puedes ejecutar EJECUTAR_COMPLETO.cmd o ABRIR_DEMOSTRACION.cmd.' -ForegroundColor Green
+    Write-Host 'ENTORNO PREPARADO. Ya puedes ejecutar el archivo CMD correspondiente.' -ForegroundColor Green
     exit 0
 } catch {
     Write-Host $_.Exception.Message -ForegroundColor Red
