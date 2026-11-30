@@ -1,0 +1,589 @@
+{
+  "tables": [
+    {
+      "columns": [
+        {
+          "dataType": "Int64",
+          "name": "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+          "sourceColumn": null
+        },
+        {
+          "dataType": "String",
+          "name": "sale_id",
+          "sourceColumn": "sale_id"
+        },
+        {
+          "dataType": "DateTime",
+          "name": "sale_date",
+          "sourceColumn": "sale_date"
+        },
+        {
+          "dataType": "Int64",
+          "name": "store_id",
+          "sourceColumn": "store_id"
+        },
+        {
+          "dataType": "Int64",
+          "name": "quantity",
+          "sourceColumn": "quantity"
+        },
+        {
+          "dataType": "Int64",
+          "name": "net_amount_clp",
+          "sourceColumn": "net_amount_clp"
+        },
+        {
+          "dataType": "Int64",
+          "name": "product_id",
+          "sourceColumn": "product_id"
+        },
+        {
+          "dataType": "String",
+          "name": "product_method",
+          "sourceColumn": "product_method"
+        }
+      ],
+      "measures": [
+        {
+          "expression": "COALESCE(SUM(FactSales[net_amount_clp]), 0)",
+          "state": "Ready",
+          "formatString": "\\$ #,0;\\$ -#,0;\\$ 0",
+          "name": "Ventas netas CLP",
+          "displayFolder": ""
+        },
+        {
+          "expression": "COALESCE(DISTINCTCOUNT(FactSales[sale_id]), 0)",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Transacciones",
+          "displayFolder": ""
+        },
+        {
+          "expression": "COALESCE(SUM(FactSales[quantity]), 0)",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Unidades vendidas",
+          "displayFolder": ""
+        },
+        {
+          "expression": "\nVAR N = [Transacciones]\nVAR Whole = QUOTIENT([Ventas netas CLP], MAX(N, 1))\nVAR Remainder = MOD([Ventas netas CLP], MAX(N, 1))\nRETURN IF(N = 0, BLANK(),\n    Whole + IF(Remainder * 2 > N || (Remainder * 2 = N && MOD(Whole, 2) = 1), 1, 0))",
+          "state": "Ready",
+          "formatString": "\\$ #,0;\\$ -#,0;\\$ 0",
+          "name": "Ticket promedio CLP",
+          "displayFolder": ""
+        },
+        {
+          "expression": "CALCULATE([Unidades vendidas], REMOVEFILTERS(DimProduct))",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Unidades de todos los productos",
+          "displayFolder": ""
+        },
+        {
+          "expression": "DIVIDE([Unidades vendidas], [Unidades de todos los productos])",
+          "state": "Ready",
+          "formatString": "0.00%;-0.00%;0.00%",
+          "name": "Participación de unidades",
+          "displayFolder": ""
+        },
+        {
+          "expression": "\nCALCULATE([Unidades vendidas], REMOVEFILTERS(DimProduct), DimProduct[product_id] = 0)",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Unidades sin producto identificado",
+          "displayFolder": ""
+        },
+        {
+          "expression": "DIVIDE([Unidades de todos los productos] - [Unidades sin producto identificado], [Unidades de todos los productos])",
+          "state": "Ready",
+          "formatString": "0.00%;-0.00%;0.00%",
+          "name": "Cobertura de productos",
+          "displayFolder": ""
+        },
+        {
+          "expression": "\nVAR CurrentId = SELECTEDVALUE(DimProduct[product_id])\nVAR CurrentUnits = [Unidades vendidas]\nVAR Candidates = ADDCOLUMNS(\n    FILTER(ALL(DimProduct), DimProduct[product_id] <> 0),\n    \"@Units\", VAR CandidateId = DimProduct[product_id]\n        RETURN CALCULATE([Unidades vendidas], REMOVEFILTERS(DimProduct), DimProduct[product_id] = CandidateId)\n)\nRETURN IF(NOT ISBLANK(CurrentId) && CurrentId <> 0 && CurrentUnits > 0,\n    1 + COUNTROWS(FILTER(Candidates,\n        [@Units] > CurrentUnits || ([@Units] = CurrentUnits && DimProduct[product_id] < CurrentId))))",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Posición del producto",
+          "displayFolder": ""
+        },
+        {
+          "expression": "\nVAR Candidates = ADDCOLUMNS(\n    FILTER(ALL(DimProduct), DimProduct[product_id] <> 0),\n    \"@Units\", VAR CandidateId = DimProduct[product_id]\n        RETURN CALCULATE([Unidades vendidas], REMOVEFILTERS(DimProduct), DimProduct[product_id] = CandidateId)\n)\nVAR Winner = TOPN(1, FILTER(Candidates, [@Units] > 0), [@Units], DESC, DimProduct[product_id], ASC)\nRETURN COALESCE(CONCATENATEX(Winner, DimProduct[name], \"\"), \"Sin productos para este período\")",
+          "state": "Ready",
+          "formatString": "",
+          "name": "Producto más vendido",
+          "displayFolder": ""
+        },
+        {
+          "expression": "-- Medida: Ventas mensuales comparativas (tabla FactSales)\n-- SUM conserva BLANK en meses sin ventas; no dibuja ceros futuros.\nSUM(FactSales[net_amount_clp])\n",
+          "state": "Ready",
+          "formatString": "\\$ #,0;\\$ -#,0;\\$ 0",
+          "name": "Ventas mensuales comparativas",
+          "displayFolder": "Comparación mensual"
+        }
+      ],
+      "name": "FactSales",
+      "partitions": [
+        {
+          "expression": "let\n    RutaPython = Text.FromBinary(Json.FromValue(RutaProyecto), TextEncoding.Utf8),\n    Script = \"import sys#(lf)sys.path.insert(0, \" & RutaPython & \")#(lf)from src.consumo.gold import leer_tabla#(lf)resultado = leer_tabla('FactSales')#(lf)\",\n    Origen = Python.Execute(Script),\n    Tabla = Origen{[Name=\"resultado\"]}[Value],\n    Seleccion = Table.SelectColumns(Tabla, {\"sale_id\", \"sale_date\", \"store_id\", \"quantity\", \"net_amount_clp\", \"product_id\", \"product_method\"}),\n    Tipos = Table.TransformColumnTypes(Seleccion, {{\"sale_id\", type text}, {\"sale_date\", type date}, {\"store_id\", Int64.Type}, {\"quantity\", Int64.Type}, {\"net_amount_clp\", Int64.Type}, {\"product_id\", Int64.Type}, {\"product_method\", type text}})\nin\n    Tipos",
+          "type": "MPartitionSource",
+          "name": "FactSales"
+        }
+      ]
+    },
+    {
+      "columns": [
+        {
+          "dataType": "Int64",
+          "name": "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+          "sourceColumn": null
+        },
+        {
+          "dataType": "String",
+          "name": "return_id",
+          "sourceColumn": "return_id"
+        },
+        {
+          "dataType": "String",
+          "name": "sale_id",
+          "sourceColumn": "sale_id"
+        },
+        {
+          "dataType": "DateTime",
+          "name": "return_date",
+          "sourceColumn": "return_date"
+        },
+        {
+          "dataType": "Int64",
+          "name": "store_id",
+          "sourceColumn": "store_id"
+        },
+        {
+          "dataType": "Int64",
+          "name": "product_id",
+          "sourceColumn": "product_id"
+        },
+        {
+          "dataType": "Int64",
+          "name": "quantity",
+          "sourceColumn": "quantity"
+        },
+        {
+          "dataType": "Int64",
+          "name": "refund_clp",
+          "sourceColumn": "refund_clp"
+        },
+        {
+          "dataType": "String",
+          "name": "run_id",
+          "sourceColumn": "run_id"
+        },
+        {
+          "dataType": "String",
+          "name": "Motivo",
+          "sourceColumn": "Motivo"
+        }
+      ],
+      "measures": [],
+      "name": "FactReturns",
+      "partitions": [
+        {
+          "expression": "let\n    RutaPython = Text.FromBinary(Json.FromValue(RutaProyecto), TextEncoding.Utf8),\n    Script = \"import sys#(lf)sys.path.insert(0, \" & RutaPython & \")#(lf)from src.consumo.gold import leer_tabla#(lf)resultado = leer_tabla('FactReturns')#(lf)\",\n    Origen = Python.Execute(Script),\n    Tabla = Origen{[Name=\"resultado\"]}[Value],\n    Renombrada = Table.RenameColumns(Tabla, {{\"motivo\", \"Motivo\"}}),\n    Seleccion = Table.SelectColumns(Renombrada, {\"return_id\", \"sale_id\", \"return_date\", \"store_id\", \"product_id\", \"quantity\", \"refund_clp\", \"run_id\", \"Motivo\"}),\n    Tipos = Table.TransformColumnTypes(Seleccion, {{\"return_id\", type text}, {\"sale_id\", type text}, {\"return_date\", type date}, {\"store_id\", Int64.Type}, {\"product_id\", Int64.Type}, {\"quantity\", Int64.Type}, {\"refund_clp\", Int64.Type}, {\"run_id\", type text}, {\"Motivo\", type text}})\nin\n    Tipos",
+          "type": "MPartitionSource",
+          "name": "FactReturns"
+        }
+      ]
+    },
+    {
+      "columns": [
+        {
+          "dataType": "Int64",
+          "name": "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+          "sourceColumn": null
+        },
+        {
+          "dataType": "DateTime",
+          "name": "snapshot_date",
+          "sourceColumn": "snapshot_date"
+        },
+        {
+          "dataType": "Int64",
+          "name": "store_id",
+          "sourceColumn": "store_id"
+        },
+        {
+          "dataType": "Int64",
+          "name": "product_id",
+          "sourceColumn": "product_id"
+        },
+        {
+          "dataType": "Int64",
+          "name": "on_hand_units",
+          "sourceColumn": "on_hand_units"
+        },
+        {
+          "dataType": "String",
+          "name": "run_id",
+          "sourceColumn": "run_id"
+        }
+      ],
+      "measures": [],
+      "name": "FactInventory",
+      "partitions": [
+        {
+          "expression": "let\n    RutaPython = Text.FromBinary(Json.FromValue(RutaProyecto), TextEncoding.Utf8),\n    Script = \"import sys#(lf)sys.path.insert(0, \" & RutaPython & \")#(lf)from src.consumo.gold import leer_tabla#(lf)resultado = leer_tabla('FactInventory')#(lf)\",\n    Origen = Python.Execute(Script),\n    Tabla = Origen{[Name=\"resultado\"]}[Value],\n    Seleccion = Table.SelectColumns(Tabla, {\"snapshot_date\", \"store_id\", \"product_id\", \"on_hand_units\", \"run_id\"}),\n    Tipos = Table.TransformColumnTypes(Seleccion, {{\"snapshot_date\", type date}, {\"store_id\", Int64.Type}, {\"product_id\", Int64.Type}, {\"on_hand_units\", Int64.Type}, {\"run_id\", type text}})\nin\n    Tipos",
+          "type": "MPartitionSource",
+          "name": "FactInventory"
+        }
+      ]
+    },
+    {
+      "columns": [
+        {
+          "dataType": "Int64",
+          "name": "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+          "sourceColumn": null
+        },
+        {
+          "dataType": "Int64",
+          "name": "store_id",
+          "sourceColumn": "store_id"
+        },
+        {
+          "dataType": "String",
+          "name": "name",
+          "sourceColumn": "name"
+        },
+        {
+          "dataType": "String",
+          "name": "region",
+          "sourceColumn": "region"
+        }
+      ],
+      "measures": [],
+      "name": "DimStore",
+      "partitions": [
+        {
+          "expression": "let\n    RutaPython = Text.FromBinary(Json.FromValue(RutaProyecto), TextEncoding.Utf8),\n    Script = \"import sys#(lf)sys.path.insert(0, \" & RutaPython & \")#(lf)from src.consumo.gold import leer_tabla#(lf)resultado = leer_tabla('DimStore')#(lf)\",\n    Origen = Python.Execute(Script),\n    Tabla = Origen{[Name=\"resultado\"]}[Value],\n    Seleccion = Table.SelectColumns(Tabla, {\"store_id\", \"name\", \"region\"}),\n    Tipos = Table.TransformColumnTypes(Seleccion, {{\"store_id\", Int64.Type}, {\"name\", type text}, {\"region\", type text}})\nin\n    Tipos",
+          "type": "MPartitionSource",
+          "name": "DimStore"
+        }
+      ]
+    },
+    {
+      "columns": [
+        {
+          "dataType": "Int64",
+          "name": "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+          "sourceColumn": null
+        },
+        {
+          "dataType": "Int64",
+          "name": "product_id",
+          "sourceColumn": "product_id"
+        },
+        {
+          "dataType": "String",
+          "name": "sku",
+          "sourceColumn": "sku"
+        },
+        {
+          "dataType": "String",
+          "name": "name",
+          "sourceColumn": "name"
+        },
+        {
+          "dataType": "String",
+          "name": "category",
+          "sourceColumn": "category"
+        }
+      ],
+      "measures": [],
+      "name": "DimProduct",
+      "partitions": [
+        {
+          "expression": "let\n    RutaPython = Text.FromBinary(Json.FromValue(RutaProyecto), TextEncoding.Utf8),\n    Script = \"import sys#(lf)sys.path.insert(0, \" & RutaPython & \")#(lf)from src.consumo.gold import leer_tabla#(lf)resultado = leer_tabla('DimProduct')#(lf)\",\n    Origen = Python.Execute(Script),\n    Tabla = Origen{[Name=\"resultado\"]}[Value],\n    Seleccion = Table.SelectColumns(Tabla, {\"product_id\", \"sku\", \"name\", \"category\"}),\n    Tipos = Table.TransformColumnTypes(Seleccion, {{\"product_id\", Int64.Type}, {\"sku\", type text}, {\"name\", type text}, {\"category\", type text}})\nin\n    Tipos",
+          "type": "MPartitionSource",
+          "name": "DimProduct"
+        }
+      ]
+    },
+    {
+      "columns": [
+        {
+          "dataType": "Int64",
+          "name": "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+          "sourceColumn": null
+        },
+        {
+          "dataType": "DateTime",
+          "name": "Date",
+          "sourceColumn": "[Date]"
+        },
+        {
+          "dataType": "Int64",
+          "name": "Year",
+          "sourceColumn": "[Year]"
+        },
+        {
+          "dataType": "String",
+          "name": "Month",
+          "sourceColumn": "[Month]"
+        },
+        {
+          "dataType": "Int64",
+          "name": "MonthNumber",
+          "sourceColumn": "[MonthNumber]"
+        },
+        {
+          "dataType": "String",
+          "name": "YearMonth",
+          "sourceColumn": "[YearMonth]"
+        },
+        {
+          "dataType": "Int64",
+          "name": "YearMonthSort",
+          "sourceColumn": "[YearMonthSort]"
+        },
+        {
+          "dataType": "Int64",
+          "name": "AnioRetail",
+          "sourceColumn": "[AnioRetail]"
+        },
+        {
+          "dataType": "Int64",
+          "name": "SemanaRetail",
+          "sourceColumn": "[SemanaRetail]"
+        },
+        {
+          "dataType": "String",
+          "name": "EtiquetaSemana",
+          "sourceColumn": "[EtiquetaSemana]"
+        },
+        {
+          "dataType": "DateTime",
+          "name": "InicioSemana",
+          "sourceColumn": "[InicioSemana]"
+        },
+        {
+          "dataType": "DateTime",
+          "name": "FinSemana",
+          "sourceColumn": "[FinSemana]"
+        },
+        {
+          "dataType": "DateTime",
+          "name": "FechaComparableAA",
+          "sourceColumn": "[FechaComparableAA]"
+        }
+      ],
+      "measures": [
+        {
+          "expression": "COALESCE(DISTINCTCOUNT(FactReturns[return_id]), 0)",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Devoluciones",
+          "displayFolder": ""
+        },
+        {
+          "expression": "COALESCE(SUM(FactReturns[quantity]), 0)",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Unidades devueltas",
+          "displayFolder": ""
+        },
+        {
+          "expression": "COALESCE(SUM(FactReturns[refund_clp]), 0)",
+          "state": "Ready",
+          "formatString": "\\$ #,0;\\$ -#,0;\\$ 0",
+          "name": "Reembolsos CLP",
+          "displayFolder": ""
+        },
+        {
+          "expression": "[Ventas netas CLP] - [Reembolsos CLP]",
+          "state": "Ready",
+          "formatString": "\\$ #,0;\\$ -#,0;\\$ 0",
+          "name": "Ventas después de devoluciones CLP",
+          "displayFolder": ""
+        },
+        {
+          "expression": "MAX(FactInventory[snapshot_date])",
+          "state": "Ready",
+          "formatString": "dd/MM/yyyy",
+          "name": "Última fecha de inventario",
+          "displayFolder": ""
+        },
+        {
+          "expression": "\nVAR FechaCorte = [Última fecha de inventario]\nRETURN IF(ISBLANK(FechaCorte), BLANK(),\n    CALCULATE(SUM(FactInventory[on_hand_units]),\n        REMOVEFILTERS(DimDate), FactInventory[snapshot_date] = FechaCorte))",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Stock disponible",
+          "displayFolder": ""
+        },
+        {
+          "expression": "\nVAR FechaCorte = [Última fecha de inventario]\nRETURN IF(ISBLANK(FechaCorte), BLANK(),\n    CALCULATE(COUNTROWS(FactInventory),\n        REMOVEFILTERS(DimDate), FactInventory[snapshot_date] = FechaCorte,\n        FactInventory[on_hand_units] = 0))",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Combinaciones tienda y producto sin stock",
+          "displayFolder": ""
+        },
+        {
+          "expression": "SUM(FactSales[net_amount_clp])",
+          "state": "Ready",
+          "formatString": "\\$ #,0;\\$ -#,0;\\$ 0",
+          "name": "Ventas de productos",
+          "displayFolder": "Análisis retail"
+        },
+        {
+          "expression": "SUM(FactSales[quantity])",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Unidades de productos",
+          "displayFolder": "Análisis retail"
+        },
+        {
+          "expression": "DISTINCTCOUNT(FactReturns[return_id])",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Devoluciones del período",
+          "displayFolder": "Análisis retail"
+        },
+        {
+          "expression": "SUM(FactReturns[quantity])",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Unidades devueltas del período",
+          "displayFolder": "Análisis retail"
+        },
+        {
+          "expression": "SUM(FactReturns[refund_clp])",
+          "state": "Ready",
+          "formatString": "\\$ #,0;\\$ -#,0;\\$ 0",
+          "name": "Reembolsos del período",
+          "displayFolder": "Análisis retail"
+        },
+        {
+          "expression": "VAR Corte=CALCULATE(MAX(FactSales[sale_date]),REMOVEFILTERS())\nVAR DiasActuales=COUNTROWS(FILTER(VALUES(DimDate[Date]),DimDate[Date]<=Corte))\nVAR FechasAA=SELECTCOLUMNS(FILTER(DimDate,DimDate[Date]<=Corte && NOT ISBLANK(DimDate[FechaComparableAA])),\"F\",DimDate[FechaComparableAA])\nVAR HayBase=CALCULATE(COUNTROWS(FactSales),REMOVEFILTERS(),TREATAS(FechasAA,DimDate[Date]))\nRETURN IF(COUNTROWS(FechasAA)<>DiasActuales || HayBase=0,BLANK(),CALCULATE([Ventas de productos],REMOVEFILTERS(DimDate),TREATAS(FechasAA,DimDate[Date])))",
+          "state": "Ready",
+          "formatString": "\\$ #,0;\\$ -#,0;\\$ 0",
+          "name": "Ventas año anterior retail",
+          "displayFolder": "Análisis retail"
+        },
+        {
+          "expression": "VAR FechasAA = SELECTCOLUMNS(FILTER(VALUES(DimDate[FechaComparableAA]),NOT ISBLANK(DimDate[FechaComparableAA])),\"F\",DimDate[FechaComparableAA])\nVAR DiasActuales = COUNTROWS(VALUES(DimDate[Date]))\nVAR HayBase = CALCULATE(COUNTROWS(FactSales),REMOVEFILTERS(),TREATAS(FechasAA,DimDate[Date]))\nRETURN IF(COUNTROWS(FechasAA) <> DiasActuales || HayBase = 0, BLANK(),CALCULATE([Unidades de productos],REMOVEFILTERS(DimDate),TREATAS(FechasAA,DimDate[Date])))",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Unidades año anterior retail",
+          "displayFolder": "Análisis retail"
+        },
+        {
+          "expression": "VAR FechasAA = SELECTCOLUMNS(FILTER(VALUES(DimDate[FechaComparableAA]),NOT ISBLANK(DimDate[FechaComparableAA])),\"F\",DimDate[FechaComparableAA])\nVAR DiasActuales = COUNTROWS(VALUES(DimDate[Date]))\nVAR HayBase = CALCULATE(COUNTROWS(FactReturns),REMOVEFILTERS(),TREATAS(FechasAA,DimDate[Date]))\nRETURN IF(COUNTROWS(FechasAA) <> DiasActuales || HayBase = 0, BLANK(),CALCULATE([Devoluciones del período],REMOVEFILTERS(DimDate),TREATAS(FechasAA,DimDate[Date])))",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Devoluciones año anterior retail",
+          "displayFolder": "Análisis retail"
+        },
+        {
+          "expression": "VAR FechasAA = SELECTCOLUMNS(FILTER(VALUES(DimDate[FechaComparableAA]),NOT ISBLANK(DimDate[FechaComparableAA])),\"F\",DimDate[FechaComparableAA])\nVAR DiasActuales = COUNTROWS(VALUES(DimDate[Date]))\nVAR HayBase = CALCULATE(COUNTROWS(FactReturns),REMOVEFILTERS(),TREATAS(FechasAA,DimDate[Date]))\nRETURN IF(COUNTROWS(FechasAA) <> DiasActuales || HayBase = 0, BLANK(),CALCULATE([Reembolsos del período],REMOVEFILTERS(DimDate),TREATAS(FechasAA,DimDate[Date])))",
+          "state": "Ready",
+          "formatString": "\\$ #,0;\\$ -#,0;\\$ 0",
+          "name": "Reembolsos año anterior retail",
+          "displayFolder": "Análisis retail"
+        },
+        {
+          "expression": "VAR AA=[Ventas año anterior retail] RETURN IF(NOT ISBLANK(AA),DIVIDE([Ventas de productos]-AA,AA))",
+          "state": "Ready",
+          "formatString": "0.00%;-0.00%;0.00%",
+          "name": "Variación ventas retail %",
+          "displayFolder": "Análisis retail"
+        },
+        {
+          "expression": "VAR AA=[Devoluciones año anterior retail] RETURN IF(NOT ISBLANK(AA),DIVIDE([Devoluciones del período]-AA,AA))",
+          "state": "Ready",
+          "formatString": "0.00%;-0.00%;0.00%",
+          "name": "Variación devoluciones retail %",
+          "displayFolder": "Análisis retail"
+        },
+        {
+          "expression": "CALCULATE([Devoluciones del período],KEEPFILTERS(FactReturns[Motivo]=\"No informado\"))",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Devoluciones sin motivo",
+          "displayFolder": "Análisis retail"
+        },
+        {
+          "expression": "MAX(FactInventory[snapshot_date])",
+          "state": "Ready",
+          "formatString": "dd/MM/yyyy",
+          "name": "Fecha corte semanal",
+          "displayFolder": "Stock semanal"
+        },
+        {
+          "expression": "VAR Corte=[Fecha corte semanal]\nRETURN IF(NOT ISBLANK(Corte),CALCULATE(SUM(FactInventory[on_hand_units]),REMOVEFILTERS(DimDate),FactInventory[snapshot_date]=Corte))",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Stock cierre semanal",
+          "displayFolder": "Stock semanal"
+        },
+        {
+          "expression": "VAR Corte=[Fecha corte semanal]\nVAR FechaAA=IF(NOT ISBLANK(Corte),CALCULATE(MAX(DimDate[FechaComparableAA]),REMOVEFILTERS(DimDate),DimDate[Date]=Corte))\nRETURN IF(NOT ISBLANK(FechaAA),CALCULATE(SUM(FactInventory[on_hand_units]),REMOVEFILTERS(DimDate),DimDate[Date]=FechaAA))",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Stock misma semana año anterior",
+          "displayFolder": "Stock semanal"
+        },
+        {
+          "expression": "VAR Corte=[Fecha corte semanal]\nVAR Inicio=Corte-WEEKDAY(Corte,2)+1\nRETURN IF(NOT ISBLANK(Corte),CALCULATE([Stock cierre semanal],REMOVEFILTERS(DimDate),DimDate[InicioSemana]=Inicio-7))",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Stock cierre semana anterior",
+          "displayFolder": "Stock semanal"
+        },
+        {
+          "expression": "VAR Actual=[Stock cierre semanal] VAR Anterior=[Stock cierre semana anterior] RETURN IF(NOT ISBLANK(Actual) && NOT ISBLANK(Anterior),Actual-Anterior)",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Variación semanal del stock",
+          "displayFolder": "Stock semanal"
+        },
+        {
+          "expression": "VAR Actual=[Stock cierre semanal] VAR AA=[Stock misma semana año anterior] RETURN IF(NOT ISBLANK(Actual) && NOT ISBLANK(AA),DIVIDE(Actual-AA,AA))",
+          "state": "Ready",
+          "formatString": "0.00%;-0.00%;0.00%",
+          "name": "Variación stock interanual %",
+          "displayFolder": "Stock semanal"
+        },
+        {
+          "expression": "VAR Corte=[Fecha corte semanal]\nRETURN IF(NOT ISBLANK(Corte),CALCULATE(COUNTROWS(FactInventory),REMOVEFILTERS(DimDate),FactInventory[snapshot_date]=Corte,FactInventory[on_hand_units]=0))",
+          "state": "Ready",
+          "formatString": "#,0;-#,0;0",
+          "name": "Productos tienda sin stock",
+          "displayFolder": "Stock semanal"
+        },
+        {
+          "expression": "VAR Base=[Ventas año anterior retail] RETURN IF(Base>0,Base*1.15)",
+          "state": "Ready",
+          "formatString": "\\$ #,0.00;\\$ -#,0.00;\\$ 0.00",
+          "name": "Meta ventas retail",
+          "displayFolder": "Objetivos comerciales"
+        },
+        {
+          "expression": "DIVIDE([Ventas de productos],[Meta ventas retail])",
+          "state": "Ready",
+          "formatString": "0.00%;-0.00%;0.00%",
+          "name": "Cumplimiento meta ventas retail %",
+          "displayFolder": "Objetivos comerciales"
+        }
+      ],
+      "name": "DimDate",
+      "partitions": [
+        {
+          "expression": "-- Tabla calculada: DimDate. Semana 1 contiene el 1 de enero.\nVAR Fechas = UNION(\n    SELECTCOLUMNS(FactSales,\"F\",FactSales[sale_date]),\n    SELECTCOLUMNS(FactReturns,\"F\",FactReturns[return_date]),\n    SELECTCOLUMNS(FactInventory,\"F\",FactInventory[snapshot_date]))\nVAR MinF = MINX(Fechas,[F])\nVAR MaxF = MAXX(Fechas,[F])\nVAR Base = ADDCOLUMNS(\n    CALENDAR(DATE(YEAR(MinF),1,1),DATE(YEAR(MaxF),12,31)),\n    \"Year\",YEAR([Date]),\"Month\",FORMAT([Date],\"MMM\",\"es-CL\"),\"MonthNumber\",MONTH([Date]),\n    \"YearMonth\",FORMAT([Date],\"yyyy-MM\"),\"YearMonthSort\",YEAR([Date])*100+MONTH([Date]),\n    \"InicioSemana\",[Date]-WEEKDAY([Date],2)+1,\n    \"AnioRetail\",VAR Enero = DATE(YEAR([Date])+1,1,1)\n        VAR InicioSiguiente = Enero-WEEKDAY(Enero,2)+1\n        RETURN YEAR([Date])+IF([Date]>=InicioSiguiente,1,0))\nVAR Semanas = ADDCOLUMNS(Base,\n    \"SemanaRetail\",VAR Enero=DATE([AnioRetail],1,1)\n        VAR Inicio=Enero-WEEKDAY(Enero,2)+1\n        RETURN 1+INT(DIVIDE([Date]-Inicio,7)),\n    \"FinSemana\",[InicioSemana]+6)\nRETURN ADDCOLUMNS(Semanas,\n    \"EtiquetaSemana\",\"S\" & FORMAT([SemanaRetail],\"00\"),\n    \"FechaComparableAA\",VAR EneroAA=DATE([AnioRetail]-1,1,1)\n        VAR InicioAA=EneroAA-WEEKDAY(EneroAA,2)+1\n        VAR Enero=DATE([AnioRetail],1,1)\n        VAR Inicio=Enero-WEEKDAY(Enero,2)+1\n        VAR Comparable=InicioAA+([SemanaRetail]-1)*7+WEEKDAY([Date],2)-1\n        RETURN IF(Comparable<Inicio,Comparable,BLANK()))\n",
+          "type": "CalculatedPartitionSource",
+          "name": "DimDate"
+        }
+      ]
+    }
+  ],
+  "file": "datos/powerbi/powerbi_dataretail.pbix",
+  "nota": "Exportación de las 39 medidas y las 6 tablas del Power BI conectado a Gold. No incluye el valor local del parámetro RutaProyecto."
+}

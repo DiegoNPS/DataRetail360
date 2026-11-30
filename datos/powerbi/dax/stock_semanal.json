@@ -1,0 +1,17 @@
+{
+  "renombrar": {
+    "Fecha corte mensual": "Fecha corte semanal",
+    "Stock cierre mensual": "Stock cierre semanal",
+    "Stock mismo mes año anterior": "Stock misma semana año anterior",
+    "Stock cierre mes anterior": "Stock cierre semana anterior",
+    "Variación mensual del stock": "Variación semanal del stock"
+  },
+  "medidas": {
+    "Fecha corte semanal": "MAX(FactInventory[snapshot_date])",
+    "Stock cierre semanal": "VAR Corte=[Fecha corte semanal]\nRETURN IF(NOT ISBLANK(Corte),CALCULATE(SUM(FactInventory[on_hand_units]),REMOVEFILTERS(DimDate),FactInventory[snapshot_date]=Corte))",
+    "Stock misma semana año anterior": "VAR Corte=[Fecha corte semanal]\nVAR FechaAA=IF(NOT ISBLANK(Corte),CALCULATE(MAX(DimDate[FechaComparableAA]),REMOVEFILTERS(DimDate),DimDate[Date]=Corte))\nRETURN IF(NOT ISBLANK(FechaAA),CALCULATE(SUM(FactInventory[on_hand_units]),REMOVEFILTERS(DimDate),DimDate[Date]=FechaAA))",
+    "Stock cierre semana anterior": "VAR Corte=[Fecha corte semanal]\nVAR Inicio=Corte-WEEKDAY(Corte,2)+1\nRETURN IF(NOT ISBLANK(Corte),CALCULATE([Stock cierre semanal],REMOVEFILTERS(DimDate),DimDate[InicioSemana]=Inicio-7))",
+    "Variación semanal del stock": "VAR Actual=[Stock cierre semanal] VAR Anterior=[Stock cierre semana anterior] RETURN IF(NOT ISBLANK(Actual) && NOT ISBLANK(Anterior),Actual-Anterior)",
+    "Variación stock interanual %": "VAR Actual=[Stock cierre semanal] VAR AA=[Stock misma semana año anterior] RETURN IF(NOT ISBLANK(Actual) && NOT ISBLANK(AA),DIVIDE(Actual-AA,AA))"
+  }
+}

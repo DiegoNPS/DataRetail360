@@ -2,47 +2,31 @@
 from __future__ import annotations
 
 from datetime import date
+from contextlib import closing
 from functools import lru_cache
 from pathlib import Path
-import sqlite3
 
 import pandas as pd
 
+from src.consumo.gold import RUTA_BD, abrir_gold, leer_tabla
+from src.comun.calendario_retail import calendario_retail
+from dashboard.kpis import CRECIMIENTO_META_VENTAS
+
 
 RAIZ = Path(__file__).resolve().parents[1]
-RUTA_BD = RAIZ / "resultados" / "dataretail360.sqlite"
 MESES_ES = {1: "ene", 2: "feb", 3: "mar", 4: "abr", 5: "may", 6: "jun",
             7: "jul", 8: "ago", 9: "sept", 10: "oct", 11: "nov", 12: "dic"}
 
 
-def primer_lunes(anio: int) -> pd.Timestamp:
-    enero = pd.Timestamp(anio, 1, 1)
-    return enero + pd.Timedelta(days=(7 - enero.weekday()) % 7)
-
-
 def _calendario(fecha_min: pd.Timestamp, fecha_max: pd.Timestamp) -> pd.DataFrame:
     inicio = pd.Timestamp(fecha_min.year, 1, 1)
-    fin = primer_lunes(fecha_max.year + 1) - pd.Timedelta(days=1)
-    calendario = pd.DataFrame({"fecha": pd.date_range(inicio, fin, freq="D")})
+    fin = pd.Timestamp(fecha_max.year, 12, 31)
+    calendario = calendario_retail(inicio, fin)
     calendario["year"] = calendario.fecha.dt.year
     calendario["month_number"] = calendario.fecha.dt.month
     calendario["month"] = calendario.month_number.map(MESES_ES)
     calendario["year_month"] = calendario.fecha.dt.strftime("%Y-%m")
     calendario["year_month_sort"] = calendario.year * 100 + calendario.month_number
-    calendario["inicio_semana"] = calendario.fecha - pd.to_timedelta(calendario.fecha.dt.day_of_week, unit="D")
-    calendario["anio_retail"] = [f.year if f >= primer_lunes(f.year) else f.year - 1 for f in calendario.fecha]
-    inicios = calendario.anio_retail.map(lambda anio: primer_lunes(int(anio)))
-    calendario["semana_retail"] = ((calendario.fecha - inicios).dt.days // 7 + 1).astype(int)
-    calendario["etiqueta_semana"] = calendario.semana_retail.map(lambda valor: f"S{valor:02d}")
-    calendario["fin_semana"] = calendario.inicio_semana + pd.Timedelta(days=6)
-    comparables = []
-    for fila in calendario.itertuples():
-        inicio_anterior = primer_lunes(int(fila.anio_retail) - 1)
-        candidato = inicio_anterior + pd.Timedelta(
-            days=(int(fila.semana_retail) - 1) * 7 + fila.fecha.weekday()
-        )
-        comparables.append(candidato if candidato < primer_lunes(int(fila.anio_retail)) else pd.NaT)
-    calendario["fecha_comparable_aa"] = comparables
     return calendario
 
 
@@ -58,47 +42,12 @@ def cargar_modelo() -> dict[str, pd.DataFrame]:
 def _cargar_modelo_desde_gold(version_bd: int) -> dict[str, pd.DataFrame]:
     """Lee únicamente la SQLite Gold; la versión invalida la caché tras una recarga ETL."""
     del version_bd
-    uri = f"file:{RUTA_BD.as_posix()}?mode=ro"
-    with sqlite3.connect(uri, uri=True) as conexion:
-        conexion.execute("PRAGMA query_only=ON")
-        productos = pd.read_sql_query("""
-            SELECT clave_producto AS product_id, codigo_producto AS sku,
-                   nombre_producto AS producto, categoria AS category
-            FROM dim_producto ORDER BY clave_producto
-        """, conexion)
-        tiendas = pd.read_sql_query("""
-            SELECT clave_sucursal_canal AS store_id, nombre_sucursal AS tienda,
-                   region, canal
-            FROM dim_sucursal_canal ORDER BY clave_sucursal_canal
-        """, conexion)
-        ventas = pd.read_sql_query("""
-            SELECT clave_venta AS line_id,
-                   sistema_origen || '-' || id_comprobante AS sale_id,
-                   fecha AS sale_date, clave_sucursal_canal AS store_id,
-                   clave_producto AS product_id, cantidad AS quantity,
-                   importe_tras_descuento AS net_amount_clp,
-                   'catalogo' AS product_method, id_ejecucion AS run_id
-            FROM vista_detalle_ventas
-        """, conexion, parse_dates=["sale_date"])
-        devoluciones = pd.read_sql_query("""
-            SELECT id_devolucion AS return_id,
-                   sistema_origen || '-' || id_comprobante AS sale_id,
-                   fecha_devolucion AS return_date,
-                   clave_sucursal_canal AS store_id,
-                   clave_producto AS product_id,
-                   cantidad_devuelta AS quantity,
-                   importe_devuelto AS refund_clp, motivo,
-                   id_ejecucion AS run_id
-            FROM vista_detalle_devoluciones
-        """, conexion, parse_dates=["return_date"])
-        inventario = pd.read_sql_query("""
-            SELECT fecha_stock AS snapshot_date,
-                   clave_sucursal_canal AS store_id,
-                   clave_producto AS product_id,
-                   stock_disponible AS on_hand_units,
-                   id_ejecucion AS run_id
-            FROM vista_stock_tiendas
-        """, conexion, parse_dates=["snapshot_date"])
+    with closing(abrir_gold(RUTA_BD)) as conexion:
+        productos = leer_tabla("DimProduct", conexion=conexion).rename(columns={"name": "producto"})
+        tiendas = leer_tabla("DimStore", conexion=conexion).rename(columns={"name": "tienda"})
+        ventas = leer_tabla("FactSales", conexion=conexion)
+        devoluciones = leer_tabla("FactReturns", conexion=conexion)
+        inventario = leer_tabla("FactInventory", conexion=conexion)
     fecha_min = min(ventas.sale_date.min(), devoluciones.return_date.min(), inventario.snapshot_date.min())
     fecha_max = max(ventas.sale_date.max(), devoluciones.return_date.max(), inventario.snapshot_date.max())
     calendario = _calendario(fecha_min, fecha_max)
@@ -123,7 +72,8 @@ def opciones() -> dict:
     fechas_max = [modelo["FactSales"].sale_date.max(), modelo["FactReturns"].return_date.max(), modelo["FactInventory"].snapshot_date.max()]
     return {
         "fecha_min": min(fechas_min).date(), "fecha_max": max(fechas_max).date(),
-        "anios_retail": sorted(calendario.anio_retail.unique().tolist()),
+        "anios_retail": sorted(set().union(*(set(modelo[nombre].anio_retail.unique())
+            for nombre in ("FactSales", "FactReturns", "FactInventory")))),
         "anios_stock": sorted(modelo["FactInventory"].year.unique().tolist()),
         "tiendas": modelo["DimStore"].tienda.sort_values().tolist(),
         "productos": modelo["DimProduct"].query("product_id != 0").producto.sort_values().tolist(),
@@ -180,7 +130,9 @@ def resumen_ejecutivo(fecha_inicio: date, fecha_fin: date, tiendas=()) -> dict:
         "ventas_despues_devoluciones": venta - int(devoluciones.refund_clp.sum()),
         "fecha_stock": fecha_stock, "stock": stock, "sin_stock": sin_stock,
         "tasa_quiebre": (sin_stock / posiciones * 100) if posiciones else None,
-        "ventas_mensuales": ventas.groupby("year_month", as_index=False).net_amount_clp.sum(),
+        "ventas_mensuales": ventas.groupby(
+            ["year", "month_number", "month"], as_index=False
+        ).net_amount_clp.sum().sort_values(["year", "month_number"]),
         "unidades_producto": productos,
     }
 
@@ -194,6 +146,9 @@ def _fechas_retail(anio: int, semanas=()) -> pd.DataFrame:
 def _base_retail(nombre_hecho: str, columna_fecha: str, anio: int, semanas=(), tiendas=(), productos=(), categorias=()):
     modelo = cargar_modelo()
     fechas = _fechas_retail(anio, semanas)
+    if nombre_hecho == "FactSales":
+        # Un año en curso se compara solo hasta el último día cargado globalmente.
+        fechas = fechas[fechas.fecha.le(modelo["FactSales"].sale_date.max())]
     actual = _filtrar_dimensiones(modelo[nombre_hecho], tiendas, productos, categorias)
     actual = actual[actual[columna_fecha].isin(fechas.fecha)]
     fechas_aa = fechas.fecha_comparable_aa.dropna()
@@ -210,6 +165,7 @@ def ventas_retail(anio: int, semanas=(), tiendas=(), productos=(), categorias=()
     venta = int(actual.net_amount_clp.sum())
     venta_aa = int(anterior.net_amount_clp.sum()) if anterior is not None else None
     variacion = ((venta - venta_aa) / venta_aa * 100) if venta_aa else None
+    meta = round(venta_aa * (1 + CRECIMIENTO_META_VENTAS), 2) if venta_aa else None
     semanal = actual.groupby(["semana_retail", "etiqueta_semana"], as_index=False).net_amount_clp.sum().rename(columns={"net_amount_clp": "actual"})
     if anterior is not None:
         equivalencias = mapa.rename(columns={"semana_retail": "semana_retail_actual", "etiqueta_semana": "etiqueta_semana_actual"})
@@ -229,6 +185,8 @@ def ventas_retail(anio: int, semanas=(), tiendas=(), productos=(), categorias=()
     actual_producto["variacion_pct"] = (actual_producto.ventas - actual_producto.ventas_aa) / actual_producto.ventas_aa * 100
     actual_producto = actual_producto.sort_values(["ventas", "product_id"], ascending=[False, True])
     return {"ventas": venta, "ventas_aa": venta_aa, "variacion": variacion,
+            "meta_ventas": meta, "cumplimiento_meta": venta / meta * 100 if meta else None,
+            "brecha_meta": venta - meta if meta else None,
             "unidades": int(actual.quantity.sum()), "semanal": semanal.sort_values("semana_retail"),
             "productos": actual_producto}
 

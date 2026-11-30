@@ -3,6 +3,17 @@
 ETL reproducible de retail: CSV Bronze → entidades Parquet Silver → modelo
 dimensional SQLite Gold. La ETL no regenera ni modifica los CSV oficiales.
 
+## Aviso para abrir el Power BI en otro equipo
+
+El PBIX lee la **SQLite Gold**, mediante el entorno Python del proyecto.
+Después de clonar, ejecutar `PREPARAR_ENTORNO.cmd` y `EJECUTAR_COMPLETO.cmd`,
+seleccionar `.venv\Scripts` como entorno Python en Power BI y ajustar el parámetro
+`RutaProyecto`. La base y el entorno se generan localmente; no vienen en Git.
+
+Consulta la **[guía para conectar Power BI](CONEXION_POWERBI.md)** antes de
+actualizar el informe. El **[glosario separado por pestaña](docs/GLOSARIO_POWERBI.md)**
+documenta las 39 medidas DAX, su uso y las fórmulas actuales.
+
 ## Preparación
 
 1. Extraer todo el ZIP en una ruta corta, por ejemplo `C:\ETL`.
@@ -73,15 +84,16 @@ La ejecución reconstruye la base; no es incremental. Las salidas anteriores se 
 .\.venv\Scripts\python.exe -m unittest discover -s pruebas -v
 ```
 
-La carga oficial validada produce 125.217 líneas de venta, 4.612 devoluciones,
-1.200.000 snapshots de stock y venta neta sintética de $86.307.738.295 CLP. Son cifras de control del
+El dataset pequeño validado produce 48.418 líneas de venta, 2.102 devoluciones,
+517.000 snapshots de stock y venta neta sintética de $35.038.209.525 CLP. Son cifras de control del
 conjunto incluido, no constantes usadas por el ETL.
 
 ## Hecho de stock de tiendas
 
 `hecho_stock_diario` es un snapshot periódico con grano fecha-producto-tienda.
-La fuente contiene 60 cierres diarios en dos ventanas comparables: del 02-12-2024 al
-31-12-2024 y del 02-12-2025 al 31-12-2025, para 1.000 productos en 20 tiendas físicas.
+La fuente contiene 1.034 cierres diarios continuos del 01-01-2024 al 30-10-2026,
+para 100 productos en 5 tiendas físicas. Incluye también 2 canales digitales
+y 500 clientes, representados por 1.200 versiones SCD en Gold.
 Registra stock físico, reservado, disponible, en tránsito,
 costo unitario y valor del stock. Estas medidas pueden sumarse entre productos
 o tiendas para una misma fecha, pero no entre fechas diferentes. La vista
@@ -90,18 +102,40 @@ como `AGOTADO`, `CRITICO`, `BAJO` o `DISPONIBLE`. Las métricas operativas del
 resumen usan únicamente el último cierre para no sumar inventario entre días. La comparación
 interanual busca la misma fecha calendario del año anterior sobre la base Gold.
 
-## Nueva versión de correos sintéticos
+## Regenerar el dataset pequeño
 
-Las fuentes de esta versión tienen correos de dominios variados y ocho clientes adicionales con correos inválidos para demostrar rechazos. Se actualizó el manifiesto de entrada de forma explícita. Véase `docs/VALIDACION_CORREOS.md`. Las ventas y sus importes se conservan. Los notebooks se entregan sin salidas antiguas: ejecutarlos para generar la evidencia actual.
+```powershell
+.\.venv\Scripts\python.exe -m src.mantenimiento.generar_dataset_retail
+.\.venv\Scripts\python.exe -m src.ejecutar_etl
+```
+
+El generador reemplaza las ocho fuentes Bronze y actualiza su manifiesto con
+semilla 360 y corte al 30-10-2026. Conserva una copia inicial en
+`resultados/fuentes_antes_dataset_pequeno.zip`. Selecciona maestros existentes y
+simula unas 20 transacciones por día con estacionalidad, descuentos y retornos
+posteriores a la venta. No hay motivos disponibles: usa «No informado».
+Los cierres físicos resultan del saldo previo más recepciones y retornos menos
+ventas; las reservas no superan el saldo físico. El stock digital no se simula.
+El balance global queda en el manifiesto. Después, la ETL habitual valida Bronze,
+persiste Silver y reconstruye Gold; no se editan las capas derivadas a mano.
+La ETL por sí sola sigue sin regenerar fuentes. Power BI debe actualizarse al
+terminar. Las validaciones de correos conservan sus casos de prueba independientes.
+
+El catálogo usa nombres comerciales ficticios, como «Robot de cocina Chef Pro
+Serie 141» o «Smartphone Orion 128 GB Serie 158», alineados con la subcategoría
+vigente. `src/mantenimiento/renombrar_productos.py` actualiza el maestro, las
+correcciones SCD 1 y las huellas del manifiesto sin modificar códigos ni importes.
 
 ## Dashboard EP5
 
 El panel reproduce las áreas del Power BI entregado: resumen ejecutivo,
-ventas por producto, devoluciones y stock diario. Consulta directamente la base
-persistente `resultados/dataretail360.sqlite`; las exportaciones de `datos/powerbi/`
-se conservan solo como referencia. Respeta el año retail desde el primer lunes de
-enero, la comparación por semana y día equivalentes, y el stock semi-aditivo al último
-corte. Incluye cinco KPI documentados, filtros de sucursal, producto, categoría,
+ventas por producto, devoluciones y stock diario. Power BI y Streamlit consultan
+la misma base persistente `resultados/dataretail360.sqlite` mediante el lector
+compartido `src/consumo/gold.py`; los CSV antiguos de `datos/powerbi/`
+se conservan solo como referencia. La configuración de Power BI Desktop y el
+parámetro `RutaProyecto` se explican en `datos/powerbi/CONEXION_GOLD.md`.
+Respeta el año retail desde el lunes de la semana que contiene el 1 de enero, la comparación por semana y día equivalentes, y el stock semi-aditivo al último
+corte. Incluye seis KPI documentados, filtros de sucursal, producto, categoría,
 semana y mes, relato situación–complicación–decisión y una paleta accesible.
 
 El módulo de consulta ofrece cuatro preguntas curadas y un modo generativo opcional

@@ -1,0 +1,3 @@
+-- Medida: Ventas mensuales comparativas (tabla FactSales)
+-- SUM conserva BLANK en meses sin ventas; no dibuja ceros futuros.
+SUM(FactSales[net_amount_clp])

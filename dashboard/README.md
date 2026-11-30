@@ -16,25 +16,31 @@ Alternativa desde PowerShell:
 ```
 
 El dashboard consulta directamente `resultados/dataretail360.sqlite` en modo de solo
-lectura. Los CSV, el PBIX y el glosario DAX se conservan como trazabilidad, pero no
-son la fuente de ejecución de Streamlit.
+lectura. Comparte las consultas de `src/consumo/gold.py` con el Power BI conectado.
+Los CSV históricos y el PBIX no son la fuente de ejecución de Streamlit. Para
+configurar la actualización del PBIX, véase `datos/powerbi/CONEXION_GOLD.md`.
 
 ## Alcance funcional
 
 - **Resumen ejecutivo:** ventas, transacciones, ticket, cobertura, producto líder,
-  devoluciones, reembolsos y stock del último corte.
+  devoluciones, reembolsos y stock del último corte. Ventas mensuales con enero a
+  diciembre en el eje horizontal y una línea por año calendario; 2026 termina
+  en octubre, con datos hasta el día 30. Los filtros de período y tienda se conservan.
 - **Ventas por producto:** año/semana retail, comparación interanual equivalente,
   ranking y detalle por SKU.
 - **Devoluciones:** eventos, unidades, reembolsos, comparación semanal y detalle.
 - **Stock diario:** saldo al último snapshot, comparación con la misma fecha del
   año anterior, variación frente al corte anterior y posiciones sucursal-producto
-  sin stock. La Gold incluye ventanas diarias comparables de diciembre de 2024 y 2025.
-- **Fichas KPI:** cinco definiciones completas y responsables.
+  sin stock. Gold incluye cierres diarios continuos del 01-01-2024 al 30-10-2026.
+- **Fichas KPI:** seis definiciones y responsables. Ventas retail tiene como meta
+  crecer 15% frente al período comparable anterior; la pestaña de ventas muestra
+  el importe objetivo y su cumplimiento. Ticket promedio es el sexto KPI y su
+  meta está pendiente de definir.
 - **Consulta con IA:** cuatro consultas verificables y Text-to-SQL opcional.
 
 ## Reglas semánticas
 
-- El año retail comienza el primer lunes de enero y las semanas van de lunes a domingo.
+- El año retail comienza el lunes de la semana que contiene el 1 de enero y las semanas van de lunes a domingo.
 - El año anterior usa la misma semana retail y el mismo día; si no hay equivalencia,
   el indicador queda sin base comparable.
 - El inventario tiene grano `fecha de corte × sucursal × producto`. Es semi-aditivo:

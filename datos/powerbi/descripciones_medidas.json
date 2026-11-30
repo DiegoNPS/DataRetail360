@@ -1,0 +1,158 @@
+{
+  "Cobertura de productos": {
+    "explicacion": "Calcula la proporción de unidades que no pertenecen al producto 0.",
+    "detalle": "Fórmula conceptual: (unidades totales − unidades sin identificar) / unidades totales. Sin denominador válido, DIVIDE devuelve vacío."
+  },
+  "Combinaciones tienda y producto sin stock": {
+    "explicacion": "Cuenta filas de inventario con stock cero en la última fecha de corte seleccionada.",
+    "detalle": "La unidad contada es una combinación tienda/producto según el grano de FactInventory; no es el número de SKU distintos en toda la empresa."
+  },
+  "Cumplimiento meta ventas retail %": {
+    "explicacion": "Divide las ventas actuales por la meta de ventas retail.",
+    "detalle": "100% significa meta cumplida. Por ejemplo, crecer 7,47% puede dar 93,46% de cumplimiento frente a una meta de crecimiento del 15%. No modifica los datos de ventas."
+  },
+  "Devoluciones": {
+    "explicacion": "Cuenta identificadores distintos de devolución y sustituye el resultado vacío por cero.",
+    "detalle": "Se filtra por fecha de devolución mediante la relación de FactReturns con DimDate."
+  },
+  "Devoluciones año anterior retail": {
+    "explicacion": "Cuenta las devoluciones de las mismas semanas y días del año retail anterior.",
+    "detalle": "Aplica la misma comprobación de fechas comparables y existencia de base que la comparación de ventas, usando FactReturns."
+  },
+  "Devoluciones del período": {
+    "explicacion": "Cuenta los identificadores distintos de devolución en el período.",
+    "detalle": "A diferencia de Devoluciones, no aplica COALESCE. La fecha de análisis es return_date, no sale_date."
+  },
+  "Devoluciones sin motivo": {
+    "explicacion": "Cuenta devoluciones con Motivo igual a No informado.",
+    "detalle": "Medida definida pero no utilizada. No existe gráfico de motivos; los motivos reales no están disponibles y el dataset usa No informado."
+  },
+  "Fecha corte semanal": {
+    "explicacion": "Obtiene la última fecha de inventario disponible en el contexto seleccionado.",
+    "detalle": "En cada semana fija el día real del cierre. Una semana parcial termina en el último día cargado. En el total usa el último corte de todo el contexto."
+  },
+  "Meta ventas retail": {
+    "explicacion": "Fija el objetivo en 115% de las ventas del período retail comparable del año anterior.",
+    "detalle": "Equivale a crecer 15%. Solo se calcula si la base anterior es positiva. Respeta la selección de fechas y dimensiones; los años en curso usan el recorte de Ventas año anterior retail."
+  },
+  "Participación de unidades": {
+    "explicacion": "Divide las unidades del contexto actual por las unidades de todos los productos.",
+    "detalle": "En la tarjeta general puede mostrar 100 %. En cada producto representa su participación en unidades dentro del período y las tiendas seleccionadas."
+  },
+  "Posición del producto": {
+    "explicacion": "Asigna el puesto de un producto según unidades vendidas, de mayor a menor.",
+    "detalle": "Compara contra todos los productos identificados. En empates gana el product_id menor. Devuelve vacío para el producto 0, múltiples productos en el contexto o unidades no positivas."
+  },
+  "Producto más vendido": {
+    "explicacion": "Devuelve el nombre del producto identificado con más unidades vendidas.",
+    "detalle": "Ignora filtros de producto para buscar el líder; mantiene tienda y fecha. Desempata por product_id ascendente. Si no encuentra unidades positivas muestra “Sin productos para este período”."
+  },
+  "Productos tienda sin stock": {
+    "explicacion": "Cuenta posiciones producto-tienda agotadas en la fecha del cierre semanal.",
+    "detalle": "No cuenta SKU distintos en toda la empresa ni suma quiebres de semanas diferentes."
+  },
+  "Reembolsos CLP": {
+    "explicacion": "Suma los importes reembolsados en pesos chilenos y sustituye el vacío por cero.",
+    "detalle": "El período corresponde a la fecha de devolución."
+  },
+  "Reembolsos año anterior retail": {
+    "explicacion": "Suma reembolsos en las fechas comparables del año retail anterior.",
+    "detalle": "Medida definida, sin uso directo ni indirecto en las páginas actuales."
+  },
+  "Reembolsos del período": {
+    "explicacion": "Suma los pesos reembolsados por las devoluciones seleccionadas.",
+    "detalle": "Usa SUM sin reemplazar un resultado vacío."
+  },
+  "Stock cierre semana anterior": {
+    "explicacion": "Calcula el último saldo disponible de la semana retail inmediatamente anterior.",
+    "detalle": "Obtiene el lunes de la semana actual y busca la semana iniciada siete días antes. En una semana actual parcial, el cierre anterior puede ser el domingo precedente. No salta semanas vacías."
+  },
+  "Stock cierre semanal": {
+    "explicacion": "Suma el stock disponible únicamente en la fecha del último corte seleccionado.",
+    "detalle": "Es un saldo semi-aditivo: suma productos y tiendas, pero no fechas ni cierres semanales. Sin corte en el contexto devuelve vacío."
+  },
+  "Stock disponible": {
+    "explicacion": "Suma el stock de la última fecha de inventario seleccionada.",
+    "detalle": "Elimina los filtros del calendario después de fijar la fecha de corte. No suma los saldos de distintos meses ni arrastra un saldo si no hay un corte en el período."
+  },
+  "Stock misma semana año anterior": {
+    "explicacion": "Obtiene el stock en la fecha equivalente de la misma semana retail del año anterior.",
+    "detalle": "Busca FechaComparableAA para el día del corte actual. Si el último corte es viernes, compara con el viernes equivalente; conserva tienda, producto y categoría. Si falta la fecha o el corte comparable devuelve vacío."
+  },
+  "Ticket promedio CLP": {
+    "explicacion": "Divide las ventas por las transacciones y calcula un importe entero.",
+    "detalle": "Sin transacciones devuelve vacío. La fórmula resuelve los empates de media unidad hacia el entero par; no es un promedio simple de las filas."
+  },
+  "Transacciones": {
+    "explicacion": "Cuenta los identificadores distintos de comprobante y devuelve cero sin ventas.",
+    "detalle": "sale_id combina sistema_origen e id_comprobante. Varias líneas de un mismo ticket se cuentan como una transacción."
+  },
+  "Unidades año anterior retail": {
+    "explicacion": "Suma las unidades vendidas en las fechas retail comparables anteriores.",
+    "detalle": "Medida definida, sin uso directo ni indirecto en las páginas actuales. Su fórmula no incorpora el recorte al último día cargado añadido a la medida monetaria de ventas."
+  },
+  "Unidades de productos": {
+    "explicacion": "Suma las unidades vendidas en el contexto de productos seleccionado.",
+    "detalle": "Usa SUM sin convertir automáticamente el vacío a cero."
+  },
+  "Unidades de todos los productos": {
+    "explicacion": "Calcula las unidades vendidas ignorando los filtros de DimProduct.",
+    "detalle": "Es el denominador de participación y cobertura. Conserva filtros de tienda y fecha, pero elimina también los de categoría y SKU."
+  },
+  "Unidades devueltas": {
+    "explicacion": "Suma las cantidades devueltas y sustituye el vacío por cero.",
+    "detalle": "No equivale al número de devoluciones: un evento puede devolver más de una unidad."
+  },
+  "Unidades devueltas del período": {
+    "explicacion": "Suma las cantidades de las devoluciones seleccionadas.",
+    "detalle": "Usa SUM sin reemplazar un resultado vacío. En el detalle calcula las unidades de cada devolución."
+  },
+  "Unidades sin producto identificado": {
+    "explicacion": "Cuenta unidades asociadas al producto 0, eliminando previamente los filtros de producto.",
+    "detalle": "No detecta por sí sola cualquier clave inexistente: la regla implementada usa específicamente product_id = 0."
+  },
+  "Unidades vendidas": {
+    "explicacion": "Suma las cantidades vendidas. Devuelve cero sin datos.",
+    "detalle": "Respeta los filtros de fecha, tienda y producto."
+  },
+  "Variación devoluciones retail %": {
+    "explicacion": "Calcula (devoluciones actuales − devoluciones del año anterior retail) / devoluciones del año anterior retail.",
+    "detalle": "Compara cantidades de eventos, no porcentajes de unidades devueltas sobre unidades vendidas. Sin base válida devuelve vacío."
+  },
+  "Variación semanal del stock": {
+    "explicacion": "Resta el saldo de la semana anterior al cierre actual, en unidades.",
+    "detalle": "Puede ser positiva o negativa. No es un registro de movimientos logísticos ni desglosa compras, transferencias o ajustes. Si falta un cierre devuelve vacío."
+  },
+  "Variación stock interanual %": {
+    "explicacion": "Calcula (stock actual − stock de la misma semana y día anterior) / stock comparable.",
+    "detalle": "Devuelve una razón: 0,243 se muestra como 24,30%. Sin base o con denominador cero devuelve vacío."
+  },
+  "Variación ventas retail %": {
+    "explicacion": "Calcula (ventas actuales − ventas del año anterior retail) / ventas del año anterior retail.",
+    "detalle": "Es una variación porcentual de importes. Si el año anterior está vacío o es cero, devuelve vacío."
+  },
+  "Ventas año anterior retail": {
+    "explicacion": "Recalcula las ventas en las fechas equivalentes del año retail anterior.",
+    "detalle": "Recorta el calendario al último día de ventas cargado globalmente, comprueba las fechas comparables y la existencia de base anterior; TREATAS aplica esas fechas conservando los filtros de producto y tienda. El límite global no depende del producto seleccionado."
+  },
+  "Ventas de productos": {
+    "explicacion": "Suma los importes netos de venta para analizar productos y semanas retail.",
+    "detalle": "Tiene el mismo campo base que Ventas netas CLP, pero utiliza SUM sin COALESCE: sin filas deja vacío. No resta devoluciones."
+  },
+  "Ventas después de devoluciones CLP": {
+    "explicacion": "Resta los reembolsos del período a las ventas netas del período.",
+    "detalle": "Ventas y devoluciones usan sus propias fechas. No reconstruye la rentabilidad de una cohorte de ventas ni resta solo devoluciones originadas por las ventas seleccionadas."
+  },
+  "Ventas mensuales comparativas": {
+    "explicacion": "Suma las ventas del contexto mensual dejando vacíos los meses sin registros.",
+    "detalle": "En el Resumen Ejecutivo se combina Month en el eje y Year en la leyenda: una línea por año calendario. 2026 llega hasta octubre; no se dibujan ceros futuros."
+  },
+  "Ventas netas CLP": {
+    "explicacion": "Suma el importe neto de las ventas en pesos chilenos. Devuelve cero si no hay valores.",
+    "detalle": "El nombre “netas” proviene del campo net_amount_clp; esta medida no resta los reembolsos de FactReturns."
+  },
+  "Última fecha de inventario": {
+    "explicacion": "Obtiene la fecha máxima de corte de inventario en el contexto seleccionado.",
+    "detalle": "Si el período seleccionado no incluye un corte, devuelve vacío; no busca automáticamente un corte anterior al período."
+  }
+}

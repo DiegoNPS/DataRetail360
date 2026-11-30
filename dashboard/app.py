@@ -63,8 +63,9 @@ def figura(fig, titulo, eje_y=""):
 
 def filtros_retail(prefijo, opciones_modelo, incluir_categoria=True):
     columnas = st.columns(5 if incluir_categoria else 4)
-    anios_validos = [a for a in opciones_modelo["anios_retail"] if a in (2024, 2025)]
-    anio = columnas[0].selectbox("Año retail", anios_validos, index=anios_validos.index(2025), key=f"{prefijo}_anio")
+    anios_validos = opciones_modelo["anios_retail"]
+    anio = columnas[0].selectbox("Año retail", anios_validos,
+        index=anios_validos.index(2025) if 2025 in anios_validos else len(anios_validos)-1, key=f"{prefijo}_anio")
     semanas = columnas[1].multiselect("Semana retail", list(range(1, 54)), key=f"{prefijo}_semana")
     tiendas = columnas[2].multiselect("Sucursal / canal", opciones_modelo["tiendas"], key=f"{prefijo}_tienda")
     productos = columnas[3].multiselect("Producto", opciones_modelo["productos"], key=f"{prefijo}_producto")
@@ -97,9 +98,23 @@ with tabs[0]:
     c[5].metric("Unidades identificadas", pct(r["cobertura"]))
     izquierda, derecha = st.columns([1.2, 1])
     with izquierda:
-        fig = px.line(r["ventas_mensuales"], x="year_month", y="net_amount_clp", markers=True)
-        fig.update_traces(line_color=BLUE, line_width=3, hovertemplate="%{x}<br>Ventas: $%{y:,.0f}<extra></extra>")
-        st.plotly_chart(figura(fig, "Ventas mensuales", "CLP"), width="stretch")
+        mensual = r["ventas_mensuales"].copy()
+        # Las sesiones abiertas pueden conservar la versión anterior del lector.
+        if "year_month" in mensual.columns:
+            fechas_mensuales = pd.to_datetime(mensual["year_month"], format="%Y-%m")
+            mensual["year"] = fechas_mensuales.dt.year
+            mensual["month_number"] = fechas_mensuales.dt.month
+            mensual["month"] = mensual["month_number"].map(MESES_ES)
+        mensual["anio"] = mensual["year"].astype(str)
+        fig = px.line(mensual, x="month_number", y="net_amount_clp", color="anio", markers=True,
+            category_orders={"anio": sorted(mensual["anio"].unique())},
+            color_discrete_sequence=[BLUE, NAVY, ORANGE], custom_data=["anio", "month"])
+        fig.update_traces(line_width=3, connectgaps=False,
+            hovertemplate="%{customdata[1]} %{customdata[0]}<br>Ventas: $%{y:,.0f}<extra></extra>")
+        fig.update_xaxes(tickmode="array", tickvals=list(MESES_ES), ticktext=list(MESES_ES.values()),
+            range=[0.75, 12.25])
+        st.plotly_chart(figura(fig, "Ventas mensuales por año", "CLP"), width="stretch")
+        st.caption("Comparación por año calendario. Los meses sin ventas no se completan con ceros; octubre de 2026 incluye datos hasta el día 30.")
     with derecha:
         top = r["unidades_producto"].head(12).sort_values("quantity")
         fig = px.bar(top, x="quantity", y="producto", orientation="h", text_auto=True)
@@ -125,6 +140,12 @@ with tabs[1]:
     c[1].metric("Ventas año anterior (CLP)", clp(v["ventas_aa"]))
     c[2].metric("Variación interanual", pct(v["variacion"]))
     c[3].metric("Unidades vendidas", entero(v["unidades"]))
+    meta, cumplimiento = st.columns(2)
+    meta.metric("Meta de ventas (+15% vs. año anterior)", clp(v["meta_ventas"]))
+    cumplimiento.metric("Cumplimiento de la meta", pct(v["cumplimiento_meta"]))
+    st.caption("Meta = ventas en fechas retail comparables del año anterior × 1,15. "
+               "Un año en curso se compara hasta el último día de ventas cargado. "
+               "Sin base anterior positiva, la meta queda sin base comparable.")
     izquierda, derecha = st.columns([1, 1.5])
     with izquierda:
         top = v["productos"].head(10).sort_values("ventas")
@@ -139,7 +160,7 @@ with tabs[1]:
     st.subheader("Detalle de ventas por producto")
     tabla = v["productos"].rename(columns={"sku": "SKU", "producto": "Producto", "category": "Categoría", "ventas": "Ventas (CLP)", "ventas_aa": "Año anterior (CLP)", "variacion_pct": "Variación interanual (%)", "unidades": "Unidades"})
     st.dataframe(tabla.drop(columns=["product_id"]), width="stretch", hide_index=True)
-    st.caption("Semana 1 comienza el primer lunes de enero. La comparación usa la misma semana y día del año retail anterior; sin base comparable, el indicador queda vacío.")
+    st.caption("La semana 1 contiene el 1 de enero y comienza el lunes anterior o ese mismo día. La comparación usa la misma semana y día del año retail anterior; sin base comparable, el indicador queda vacío.")
 
 with tabs[2]:
     anio, semanas, tiendas, productos, _ = filtros_retail("devol", opts, False)

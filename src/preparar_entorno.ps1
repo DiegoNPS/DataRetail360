@@ -46,7 +46,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'No se instalaron las dependencias. Revisa el mensaje anterior y la conexion. Si indica Long Path o ruta demasiado larga, descomprime el ZIP en una carpeta corta, como C:\ETL, y prepara alli el entorno.' }
     & $pythonEntorno -m ipykernel install --prefix (Join-Path $raizProyecto '.venv') --name dataretail360_proyecto --display-name 'Python - DataRetail360'
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo registrar el kernel local.' }
-    & $pythonEntorno -c 'import pandas, sqlalchemy, jupyterlab, nbformat, nbclient, ipykernel, pyarrow'
+    & $pythonEntorno -c 'import pandas, matplotlib, sqlalchemy, jupyterlab, nbformat, nbclient, ipykernel, pyarrow'
     if ($LASTEXITCODE -ne 0) { throw 'Las dependencias no se pueden importar.' }
     Write-Host 'ENTORNO PREPARADO. Ya puedes ejecutar el archivo CMD correspondiente.' -ForegroundColor Green
     exit 0

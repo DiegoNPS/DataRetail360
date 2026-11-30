@@ -1,0 +1,28 @@
+-- Tabla calculada: DimDate. Semana 1 contiene el 1 de enero.
+VAR Fechas = UNION(
+    SELECTCOLUMNS(FactSales,"F",FactSales[sale_date]),
+    SELECTCOLUMNS(FactReturns,"F",FactReturns[return_date]),
+    SELECTCOLUMNS(FactInventory,"F",FactInventory[snapshot_date]))
+VAR MinF = MINX(Fechas,[F])
+VAR MaxF = MAXX(Fechas,[F])
+VAR Base = ADDCOLUMNS(
+    CALENDAR(DATE(YEAR(MinF),1,1),DATE(YEAR(MaxF),12,31)),
+    "Year",YEAR([Date]),"Month",FORMAT([Date],"MMM","es-CL"),"MonthNumber",MONTH([Date]),
+    "YearMonth",FORMAT([Date],"yyyy-MM"),"YearMonthSort",YEAR([Date])*100+MONTH([Date]),
+    "InicioSemana",[Date]-WEEKDAY([Date],2)+1,
+    "AnioRetail",VAR Enero = DATE(YEAR([Date])+1,1,1)
+        VAR InicioSiguiente = Enero-WEEKDAY(Enero,2)+1
+        RETURN YEAR([Date])+IF([Date]>=InicioSiguiente,1,0))
+VAR Semanas = ADDCOLUMNS(Base,
+    "SemanaRetail",VAR Enero=DATE([AnioRetail],1,1)
+        VAR Inicio=Enero-WEEKDAY(Enero,2)+1
+        RETURN 1+INT(DIVIDE([Date]-Inicio,7)),
+    "FinSemana",[InicioSemana]+6)
+RETURN ADDCOLUMNS(Semanas,
+    "EtiquetaSemana","S" & FORMAT([SemanaRetail],"00"),
+    "FechaComparableAA",VAR EneroAA=DATE([AnioRetail]-1,1,1)
+        VAR InicioAA=EneroAA-WEEKDAY(EneroAA,2)+1
+        VAR Enero=DATE([AnioRetail],1,1)
+        VAR Inicio=Enero-WEEKDAY(Enero,2)+1
+        VAR Comparable=InicioAA+([SemanaRetail]-1)*7+WEEKDAY([Date],2)-1
+        RETURN IF(Comparable<Inicio,Comparable,BLANK()))

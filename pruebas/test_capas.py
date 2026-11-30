@@ -58,7 +58,7 @@ class PruebasCapas(unittest.TestCase):
                     (SELECT COUNT(*) FROM hecho_stock_diario)
                 """
             ).fetchone()
-            self.assertEqual(conteos, (731, 1000, 12000, 22, 125217, 4612, 1200000))
+            self.assertEqual(conteos, (1096, 100, 1200, 7, 48418, 2102, 517000))
             metricas = conexion.execute(
                 """
                 SELECT
@@ -72,7 +72,7 @@ class PruebasCapas(unittest.TestCase):
             ).fetchone()
             self.assertEqual(
                 metricas,
-                (94699501000, 6758099015, 87941401985, 86307738295),
+                (37715429000, 1884284125, 35831144875, 35038209525),
             )
 
     def test_gold_tiene_siete_vistas_y_sin_huerfanos(self):
@@ -99,7 +99,7 @@ class PruebasCapas(unittest.TestCase):
             suma_vista = conexion.execute(
                 "SELECT SUM(importe_tras_descuento), SUM(importe_devoluciones) FROM vista_ventas_netas"
             ).fetchone()
-            self.assertEqual(suma_vista, (87941401985, 1633663690))
+            self.assertEqual(suma_vista, (35831144875, 792935350))
 
     def test_stock_respeta_grano_formulas_y_tiendas_fisicas(self):
         with closing(sqlite3.connect(BASE)) as conexion:
@@ -112,7 +112,7 @@ class PruebasCapas(unittest.TestCase):
                 FROM hecho_stock_diario
                 """
             ).fetchone()
-            self.assertEqual(resumen[:4], (1200000, 1000, 20, 60))
+            self.assertEqual(resumen[:4], (517000, 100, 5, 1034))
             self.assertGreater(resumen[4], 0)
             self.assertGreater(resumen[5], 0)
             filas_por_dia = conexion.execute(
@@ -123,7 +123,9 @@ class PruebasCapas(unittest.TestCase):
                 )
                 """
             ).fetchone()
-            self.assertEqual(filas_por_dia, (20000, 20000))
+            self.assertEqual(filas_por_dia, (500, 500))
+            fechas = conexion.execute("SELECT MIN(clave_fecha), MAX(clave_fecha) FROM hecho_stock_diario").fetchone()
+            self.assertEqual(fechas, (20240101, 20261030))
             incoherencias = conexion.execute(
                 """
                 SELECT COUNT(*) FROM hecho_stock_diario

@@ -1,6 +1,8 @@
 """Fichas KPI alineadas con el glosario DAX y la pauta de evaluación."""
 from dataclasses import asdict, dataclass
 
+CRECIMIENTO_META_VENTAS = 0.15
+
 
 @dataclass(frozen=True)
 class KPI:
@@ -21,11 +23,12 @@ class KPI:
 CATALOGO_KPI = [
     KPI("KPI-01", "Ventas del año retail", "Medir el importe vendido en el período comercial.",
         "SUM(hecho_ventas.importe_tras_descuento)", "hecho_ventas + dim_fecha", "CLP",
-        "≥ año retail anterior", "< 90% del año anterior", "Gerencia Comercial", "Semanal",
+        "≥ 115% de las ventas del período retail comparable del año anterior (+15%)",
+        "Ventas actuales por debajo de la meta de crecimiento del 15%", "Gerencia Comercial", "Semanal",
         "Resultado", "Muestra el desempeño comercial con períodos semanales comparables."),
     KPI("KPI-02", "Variación interanual de ventas", "Detectar crecimiento o contracción comercial.",
         "(ventas actuales - ventas en fechas retail comparables) / ventas comparables × 100",
-        "hecho_ventas + dim_fecha (fecha retail comparable)", "%", "≥ 0%", "≤ -10%", "Gerencia Comercial",
+        "hecho_ventas + dim_fecha (fecha retail comparable)", "%", "≥ 15%", "< 15%", "Gerencia Comercial",
         "Semanal", "Resultado", "Compara la misma semana y día del año retail anterior."),
     KPI("KPI-03", "Variación interanual de devoluciones", "Controlar el crecimiento de eventos de devolución.",
         "(devoluciones actuales - devoluciones comparables) / devoluciones comparables × 100",
@@ -42,6 +45,11 @@ CATALOGO_KPI = [
         "hecho_stock_diario + dim_fecha + dim_producto + dim_sucursal_canal", "%", "≤ 5%", "> 10%",
         "Jefatura de Operaciones", "Diaria", "Guardrail",
         "Permite priorizar reposición por tienda, producto y categoría."),
+    KPI("KPI-06", "Ticket promedio", "Medir el importe medio vendido por transacción.",
+        "SUM(hecho_ventas.importe_tras_descuento) / COUNT(DISTINCT sistema_origen || '-' || id_comprobante)",
+        "hecho_ventas + dim_fecha", "CLP por transacción", "Pendiente de definir",
+        "Sin umbral de alerta definido", "Gerencia Comercial", "Semanal", "Resultado",
+        "Complementa las ventas totales al distinguir el importe medio del volumen de transacciones; ya se muestra en el resumen ejecutivo."),
 ]
 
 

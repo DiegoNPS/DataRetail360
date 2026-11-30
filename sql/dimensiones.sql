@@ -6,7 +6,13 @@ CREATE TABLE dim_fecha (
     dia INTEGER NOT NULL,
     mes INTEGER NOT NULL,
     trimestre INTEGER NOT NULL,
-    anio INTEGER NOT NULL
+    anio INTEGER NOT NULL,
+    anio_retail INTEGER NOT NULL,
+    semana_retail INTEGER NOT NULL CHECK(semana_retail BETWEEN 1 AND 53),
+    etiqueta_semana TEXT NOT NULL,
+    inicio_semana TEXT NOT NULL,
+    fin_semana TEXT NOT NULL,
+    fecha_comparable_aa TEXT
 );
 
 CREATE TABLE dim_producto (

@@ -1,24 +1,24 @@
-﻿codigo_producto,tipo_cambio,nuevo_nombre,nueva_categoria,nueva_subcategoria,fecha_efectiva
-P00001,correccion_nombre,Nombre corregido 1,,,2025-02-01
-P00002,correccion_nombre,Nombre corregido 2,,,2025-02-01
-P00003,correccion_nombre,Nombre corregido 3,,,2025-02-01
-P00004,correccion_nombre,Nombre corregido 4,,,2025-02-01
-P00005,correccion_nombre,Nombre corregido 5,,,2025-02-01
-P00006,correccion_nombre,Nombre corregido 6,,,2025-02-01
-P00007,correccion_nombre,Nombre corregido 7,,,2025-02-01
-P00008,correccion_nombre,Nombre corregido 8,,,2025-02-01
-P00009,correccion_nombre,Nombre corregido 9,,,2025-02-01
-P00010,correccion_nombre,Nombre corregido 10,,,2025-02-01
-P00011,correccion_nombre,Nombre corregido 11,,,2025-02-01
-P00012,correccion_nombre,Nombre corregido 12,,,2025-02-01
-P00013,correccion_nombre,Nombre corregido 13,,,2025-02-01
-P00014,correccion_nombre,Nombre corregido 14,,,2025-02-01
-P00015,correccion_nombre,Nombre corregido 15,,,2025-02-01
-P00016,correccion_nombre,Nombre corregido 16,,,2025-02-01
-P00017,correccion_nombre,Nombre corregido 17,,,2025-02-01
-P00018,correccion_nombre,Nombre corregido 18,,,2025-02-01
-P00019,correccion_nombre,Nombre corregido 19,,,2025-02-01
-P00020,correccion_nombre,Nombre corregido 20,,,2025-02-01
+codigo_producto,tipo_cambio,nuevo_nombre,nueva_categoria,nueva_subcategoria,fecha_efectiva
+P00001,correccion_nombre,Lavadora automática Aqua 9 kg Serie 101,,,2025-02-01
+P00002,correccion_nombre,Estuche de transporte Armor Plus Serie 102,,,2025-02-01
+P00003,correccion_nombre,Barra de sonido Cinema Surround Serie 103,,,2025-02-01
+P00004,correccion_nombre,Lavadora automática Aqua 9 kg Serie 104,,,2025-02-01
+P00005,correccion_nombre,Estuche de transporte Armor Plus Serie 105,,,2025-02-01
+P00006,correccion_nombre,Barra de sonido Cinema Surround Serie 106,,,2025-02-01
+P00007,correccion_nombre,Lavadora automática Aqua 9 kg Serie 107,,,2025-02-01
+P00008,correccion_nombre,Estuche de transporte Armor Plus Serie 108,,,2025-02-01
+P00009,correccion_nombre,Barra de sonido Cinema Surround Serie 109,,,2025-02-01
+P00010,correccion_nombre,Lavadora automática Aqua 9 kg Serie 110,,,2025-02-01
+P00011,correccion_nombre,Estuche de transporte Armor Plus Serie 111,,,2025-02-01
+P00012,correccion_nombre,Barra de sonido Cinema Surround Serie 112,,,2025-02-01
+P00013,correccion_nombre,Lavadora automática Aqua 9 kg Serie 113,,,2025-02-01
+P00014,correccion_nombre,Estuche de transporte Armor Plus Serie 114,,,2025-02-01
+P00015,correccion_nombre,Barra de sonido Cinema Surround Serie 115,,,2025-02-01
+P00016,correccion_nombre,Lavadora automática Aqua 9 kg Serie 116,,,2025-02-01
+P00017,correccion_nombre,Estuche de transporte Armor Plus Serie 117,,,2025-02-01
+P00018,correccion_nombre,Barra de sonido Cinema Surround Serie 118,,,2025-02-01
+P00019,correccion_nombre,Lavadora automática Aqua 9 kg Serie 119,,,2025-02-01
+P00020,correccion_nombre,Estuche de transporte Armor Plus Serie 120,,,2025-02-01
 P00001,cambio_categoria,,Hogar,Electrodomesticos,2025-05-01
 P00002,cambio_categoria,,Accesorios,Fundas,2025-05-01
 P00003,cambio_categoria,,Tecnologia,Audio,2025-05-01

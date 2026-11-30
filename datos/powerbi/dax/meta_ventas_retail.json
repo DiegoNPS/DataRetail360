@@ -1,0 +1,5 @@
+{
+  "Ventas año anterior retail": "VAR Corte=CALCULATE(MAX(FactSales[sale_date]),REMOVEFILTERS())\nVAR DiasActuales=COUNTROWS(FILTER(VALUES(DimDate[Date]),DimDate[Date]<=Corte))\nVAR FechasAA=SELECTCOLUMNS(FILTER(DimDate,DimDate[Date]<=Corte && NOT ISBLANK(DimDate[FechaComparableAA])),\"F\",DimDate[FechaComparableAA])\nVAR HayBase=CALCULATE(COUNTROWS(FactSales),REMOVEFILTERS(),TREATAS(FechasAA,DimDate[Date]))\nRETURN IF(COUNTROWS(FechasAA)<>DiasActuales || HayBase=0,BLANK(),CALCULATE([Ventas de productos],REMOVEFILTERS(DimDate),TREATAS(FechasAA,DimDate[Date])))",
+  "Meta ventas retail": "VAR Base=[Ventas año anterior retail] RETURN IF(Base>0,Base*1.15)",
+  "Cumplimiento meta ventas retail %": "DIVIDE([Ventas de productos],[Meta ventas retail])"
+}

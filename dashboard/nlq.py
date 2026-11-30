@@ -40,18 +40,9 @@ class ResultadoValidacion:
 
 CONSULTAS_CURADAS = {
     "¿Cuánto se vendió por año retail?": """
-        WITH calendario AS (
-            SELECT clave_fecha,
-                   CAST(strftime('%Y',fecha) AS INTEGER) -
-                   CASE WHEN fecha < date(
-                       strftime('%Y',fecha) || '-01-01',
-                       printf('+%d days',(8-CAST(strftime('%w',strftime('%Y',fecha) || '-01-01') AS INTEGER)) % 7)
-                   ) THEN 1 ELSE 0 END AS anio_retail
-            FROM dim_fecha
-        )
-        SELECT c.anio_retail, SUM(v.importe_tras_descuento) AS ventas_clp
-        FROM hecho_ventas v JOIN calendario c USING(clave_fecha)
-        GROUP BY c.anio_retail ORDER BY c.anio_retail
+        SELECT f.anio_retail, SUM(v.importe_tras_descuento) AS ventas_clp
+        FROM hecho_ventas v JOIN dim_fecha f USING(clave_fecha)
+        GROUP BY f.anio_retail ORDER BY f.anio_retail
     """,
     "¿Qué productos tienen más unidades vendidas?": """
         SELECT p.nombre_producto AS producto, SUM(v.cantidad) AS unidades
@@ -64,7 +55,7 @@ CONSULTAS_CURADAS = {
                SUM(d.cantidad_devuelta) AS unidades_devueltas,
                SUM(d.importe_devuelto) AS reembolsos_clp
         FROM hecho_devoluciones d JOIN dim_fecha f USING(clave_fecha)
-        WHERE f.fecha>='2025-01-06' AND f.fecha<'2026-01-05'
+        WHERE f.anio_retail=2025
     """,
     "¿Cuál es el stock del último corte?": """
         SELECT f.fecha AS fecha_corte,
@@ -148,7 +139,7 @@ def generar_sql(pregunta: str) -> ConsultaSQL:
 También están disponibles las vistas vista_detalle_ventas, vista_detalle_devoluciones,
 vista_ventas_netas, vista_actividad_mensual, vista_ventas_por_producto,
 vista_ventas_por_sucursal y vista_stock_tiendas.
-Reglas: una sola consulta SELECT/WITH. El año retail comienza el primer lunes de enero.
+Reglas: una sola consulta SELECT/WITH. El año retail comienza el lunes de la semana que contiene el 1 de enero.
 El stock es un saldo: usa una única fecha, normalmente MAX(fecha), y nunca suma snapshots."""
     respuesta = OpenAI().responses.parse(
         model=os.getenv("OPENAI_MODEL", "gpt-6-luna"),

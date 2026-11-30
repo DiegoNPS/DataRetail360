@@ -1,5 +1,6 @@
 """Construcción de las dimensiones Gold y tratamiento SCD."""
 import pandas as pd
+from ..comun.calendario_retail import calendario_retail
 
 
 def construir_dim_cliente(clientes, cambios):
@@ -69,7 +70,13 @@ def construir_dim_fecha(ventas, devoluciones, stock=None):
         fechas.extend(stock["fecha_stock"].tolist())
     inicio, fin = str(min(fechas))[:4], str(max(fechas))[:4]
     calendario = pd.date_range(inicio + "-01-01", fin + "-12-31")
-    return pd.DataFrame(dict(clave_fecha=calendario.strftime("%Y%m%d").astype(int),
+    dimension = pd.DataFrame(dict(clave_fecha=calendario.strftime("%Y%m%d").astype(int),
                              fecha=calendario.strftime("%Y-%m-%d"), dia=calendario.day,
                              mes=calendario.month, trimestre=calendario.quarter,
                              anio=calendario.year))
+    retail = calendario_retail(calendario.min(), calendario.max())
+    for columna in ("anio_retail", "semana_retail", "etiqueta_semana"):
+        dimension[columna] = retail[columna]
+    for columna in ("inicio_semana", "fin_semana", "fecha_comparable_aa"):
+        dimension[columna] = retail[columna].dt.strftime("%Y-%m-%d").where(retail[columna].notna(), None)
+    return dimension
