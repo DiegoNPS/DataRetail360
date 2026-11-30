@@ -58,7 +58,7 @@ class PruebasCapas(unittest.TestCase):
                     (SELECT COUNT(*) FROM hecho_stock_diario)
                 """
             ).fetchone()
-            self.assertEqual(conteos, (731, 1000, 12000, 22, 125217, 4612, 600000))
+            self.assertEqual(conteos, (731, 1000, 12000, 22, 125217, 4612, 1200000))
             metricas = conexion.execute(
                 """
                 SELECT
@@ -112,7 +112,7 @@ class PruebasCapas(unittest.TestCase):
                 FROM hecho_stock_diario
                 """
             ).fetchone()
-            self.assertEqual(resumen[:4], (600000, 1000, 20, 30))
+            self.assertEqual(resumen[:4], (1200000, 1000, 20, 60))
             self.assertGreater(resumen[4], 0)
             self.assertGreater(resumen[5], 0)
             filas_por_dia = conexion.execute(

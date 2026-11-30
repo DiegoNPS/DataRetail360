@@ -52,9 +52,11 @@ class PruebasDashboardGold(unittest.TestCase):
         self.assertAlmostEqual(devoluciones["variacion"], -7.3933248838, places=5)
 
     def test_stock_es_snapshot_diario_y_no_suma_fechas(self):
+        self.assertEqual(opciones()["anios_stock"], [2024, 2025])
         stock = stock_diario(2025)
         self.assertEqual(stock["stock"], 976_552)
-        self.assertIsNone(stock["stock_aa"])
+        self.assertEqual(stock["stock_aa"], 949_345)
+        self.assertAlmostEqual(stock["variacion_interanual"], 2.8658706793, places=5)
         self.assertEqual(stock["variacion_corte"], 79_124)
         self.assertEqual(stock["sin_stock"], 429)
         self.assertEqual(len(stock["serie"]), 30)

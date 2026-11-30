@@ -26,8 +26,9 @@ son la fuente de ejecución de Streamlit.
 - **Ventas por producto:** año/semana retail, comparación interanual equivalente,
   ranking y detalle por SKU.
 - **Devoluciones:** eventos, unidades, reembolsos, comparación semanal y detalle.
-- **Stock diario:** saldo al último snapshot, variación frente al corte anterior
-  y posiciones sucursal-producto sin stock.
+- **Stock diario:** saldo al último snapshot, comparación con la misma fecha del
+  año anterior, variación frente al corte anterior y posiciones sucursal-producto
+  sin stock. La Gold incluye ventanas diarias comparables de diciembre de 2024 y 2025.
 - **Fichas KPI:** cinco definiciones completas y responsables.
 - **Consulta con IA:** cuatro consultas verificables y Text-to-SQL opcional.
 

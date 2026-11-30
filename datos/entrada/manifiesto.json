@@ -44,11 +44,11 @@
     },
     {
       "archivo": "stock_diario.csv",
-      "filas": 600000,
-      "sha256": "2b90d771d4d657f89aff082ee999182e8a2d07cba770367545177150fd4bf9ab"
+      "filas": 1200000,
+      "sha256": "98e6197ef519f520627ad6fc89e48cead5d275256bdc4b3eccbbd3b11b7940dd"
     }
   ],
-  "version_datos": "360-stock-v2",
+  "version_datos": "360-stock-v3",
   "nota_correos": "Direcciones sintéticas; dominios variados; 8 casos inválidos sin ventas ni cambios asociados.",
-  "nota_stock": "Snapshots diarios sintéticos desde 2025-12-02 hasta 2025-12-31 para 1.000 productos en 20 tiendas físicas; 600.000 filas."
+  "nota_stock": "Ventanas diarias sintéticas comparables desde 2024-12-02 hasta 2025-12-31 para 1.000 productos en 20 tiendas físicas; 1.200.000 filas."
 }

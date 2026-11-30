@@ -10,6 +10,7 @@ import pandas as pd
 
 
 DIAS_HISTORICO_PREDETERMINADOS = 30
+ANIOS_COMPARABLES_PREDETERMINADOS = 1
 
 
 def _actualizar_manifiesto(
@@ -23,11 +24,11 @@ def _actualizar_manifiesto(
     )
     entrada["filas"] = filas
     entrada["sha256"] = hashlib.sha256(salida.read_bytes()).hexdigest()
-    manifiesto["version_datos"] = "360-stock-v2"
+    manifiesto["version_datos"] = "360-stock-v3"
     filas_formateadas = f"{filas:,}".replace(",", ".")
     productos_formateados = f"{cantidad_productos:,}".replace(",", ".")
     manifiesto["nota_stock"] = (
-        f"Snapshots diarios sintéticos desde {fecha_inicio} hasta {fecha_fin} para "
+        f"Ventanas diarias sintéticas comparables desde {fecha_inicio} hasta {fecha_fin} para "
         f"{productos_formateados} productos en {cantidad_tiendas} tiendas físicas; "
         f"{filas_formateadas} filas."
     )
@@ -38,10 +39,22 @@ def _actualizar_manifiesto(
     return entrada["sha256"]
 
 
-def generar(carpeta_entrada, dias=DIAS_HISTORICO_PREDETERMINADOS):
-    """Crea snapshots al cierre diario con grano fecha-producto-tienda."""
+def generar(
+    carpeta_entrada,
+    dias=DIAS_HISTORICO_PREDETERMINADOS,
+    anios_comparables=ANIOS_COMPARABLES_PREDETERMINADOS,
+):
+    """Crea ventanas de snapshots diarios comparables por año.
+
+    La ventana más reciente conserva ``dias`` cierres hasta la última fecha de
+    ventas. Por cada año comparable se genera la misma ventana desplazada un
+    año calendario, de modo que el dashboard pueda calcular el saldo de la
+    misma fecha del año anterior sin sumar snapshots.
+    """
     if dias < 1:
         raise ValueError("dias debe ser un entero positivo")
+    if anios_comparables < 0:
+        raise ValueError("anios_comparables no puede ser negativo")
     carpeta = Path(carpeta_entrada)
     productos = pd.read_csv(carpeta / "productos.csv", dtype=str)
     sucursales = pd.read_csv(carpeta / "sucursales.csv", dtype=str)
@@ -49,9 +62,18 @@ def generar(carpeta_entrada, dias=DIAS_HISTORICO_PREDETERMINADOS):
     tiendas = sucursales[sucursales["canal"].eq("Tienda")].reset_index(drop=True)
     productos = productos.reset_index(drop=True)
     fecha_fin = pd.Timestamp(ventas["fecha_venta"].max())
-    fechas = pd.date_range(end=fecha_fin, periods=dias, freq="D")
+    ventana_actual = pd.date_range(end=fecha_fin, periods=dias, freq="D")
+    ventanas = [
+        ventana_actual - pd.DateOffset(years=desfase)
+        for desfase in range(anios_comparables, -1, -1)
+    ]
+    fechas = pd.DatetimeIndex(sorted({fecha for ventana in ventanas for fecha in ventana}))
+    inicio_ventana_actual = ventana_actual.min()
     filas = []
-    for indice_dia, fecha in enumerate(fechas):
+    for fecha in fechas:
+        # Índice continuo del ciclo: mantiene exactamente la serie vigente y
+        # produce una base anual comparable, pero no artificialmente idéntica.
+        indice_dia = (fecha - inicio_ventana_actual).days
         for indice_producto, producto in productos.iterrows():
             for indice_tienda, tienda in tiendas.iterrows():
                 semilla = (indice_producto + 1) * 37 + (indice_tienda + 1) * 53
@@ -106,8 +128,14 @@ if __name__ == "__main__":
     analizador.add_argument(
         "--dias", type=int, default=DIAS_HISTORICO_PREDETERMINADOS
     )
+    analizador.add_argument(
+        "--anios-comparables",
+        type=int,
+        default=ANIOS_COMPARABLES_PREDETERMINADOS,
+    )
     argumentos = analizador.parse_args()
     generar(
         Path(__file__).resolve().parents[2] / "datos" / "entrada",
         dias=argumentos.dias,
+        anios_comparables=argumentos.anios_comparables,
     )
