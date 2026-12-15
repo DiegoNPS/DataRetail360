@@ -1,0 +1,32 @@
+{
+  "paginas": 25,
+  "indice_verificado": true,
+  "pagina_vacia": false,
+  "secciones_preservadas": 43,
+  "tablas_preservadas": 16,
+  "formatos_parrafos_y_runs_preservados": true,
+  "excepcion": "Se inicia el índice en una página propia. Se agregan seis referencias con formato clonado.",
+  "partes_modificadas": [
+    "word/document.xml",
+    "word/media/image2.png",
+    "word/media/image4.jpg",
+    "word/media/image8.jpg",
+    "word/media/image5.png",
+    "word/media/image3.jpg",
+    "word/media/image6.png",
+    "word/media/image9.png",
+    "word/media/image10.png",
+    "word/media/image7.png"
+  ],
+  "archivos": {
+    "Informe_EFT_DataRetail360.docx": {
+      "bytes": 2029515,
+      "sha256": "3fef4e51122338a6247c48cdbc7b0a939ac891a48d6947edfab14098c3dd2f13"
+    },
+    "Informe_EFT_DataRetail360.pdf": {
+      "bytes": 907800,
+      "sha256": "381c8734768fccd1e6cec33dd97513916167ae7c6d8a2d4bda4289a6d3264e55"
+    }
+  },
+  "revision_visual": "25 páginas revisadas individualmente; sin recortes, solapamientos ni páginas vacías."
+}

@@ -1,0 +1,105 @@
+{
+  "fecha_utc": "2026-12-15T16:20:48.567049+00:00",
+  "proveedor": "Ollama local real",
+  "modelo": "qwen2.5-coder:1.5b",
+  "respuestas_simuladas": false,
+  "alcance": "Conciliación numérica. La explicación y los supuestos requieren revisión humana independiente.",
+  "casos": [
+    {
+      "pregunta": "¿Cuánto stock disponible hay en el último corte? Devuelve solo una columna stock con el total.",
+      "sql_referencia": "SELECT SUM(stock_disponible) AS stock FROM hecho_stock_diario WHERE clave_fecha=(SELECT MAX(clave_fecha) FROM hecho_stock_diario)",
+      "sql_generado": "SELECT SUM(stock_disponible) AS stock FROM hecho_stock_diario WHERE clave_fecha=(SELECT MAX(clave_fecha) FROM hecho_stock_diario)",
+      "explicacion": "Esta consulta selecciona la suma de stock_disponible en el último corte de stock disponible, que se obtiene mediante la consulta interna que devuelve la fecha máxima de clave_fecha en hecho_stock_diario.",
+      "supuestos": [
+        "El último corte de stock disponible se encuentra en la fecha máxima de clave_fecha en hecho_stock_diario.",
+        "La consulta interna se ejecuta antes de la consulta principal para obtener la fecha máxima de clave_fecha.",
+        "La consulta principal se ejecuta después de la consulta interna para obtener la suma de stock_disponible en el último corte de stock disponible."
+      ],
+      "validacion_estructural": true,
+      "coincide_referencia": true,
+      "resultado": [
+        {
+          "stock": 5417
+        }
+      ],
+      "esperado": [
+        {
+          "stock": 5417
+        }
+      ],
+      "duracion_s": 7.77
+    },
+    {
+      "pregunta": "¿Cuántas posiciones producto-tienda están sin stock en la última fecha? Devuelve solo una columna posiciones con el conteo.",
+      "sql_referencia": "SELECT COUNT(*) AS posiciones FROM hecho_stock_diario WHERE stock_disponible=0 AND clave_fecha=(SELECT MAX(clave_fecha) FROM hecho_stock_diario)",
+      "sql_generado": "SELECT COUNT(*) AS posiciones FROM hecho_stock_diario AS hs INNER JOIN dim_sucursal_canal AS dsc ON hs.clave_sucursal_canal = dsc.clave_sucursal_canal INNER JOIN dim_producto AS dp ON hs.clave_producto = dp.clave_producto WHERE hs.stock_disponible = 0 AND hs.clave_fecha = (SELECT MAX(clave_fecha) FROM hecho_stock_diario)",
+      "explicacion": "Esta consulta une los hechos de stock diario con las dimensiones de sucursal y producto para encontrar las posiciones sin stock en la última fecha. Se utiliza una subconsulta para obtener la fecha máxima de stock, luego se filtra para obtener las posiciones sin stock en esa fecha. El resultado es un solo valor con el conteo de las posiciones sin stock.",
+      "supuestos": [
+        "La consulta utiliza la fecha máxima de stock para encontrar las posiciones sin stock en la última fecha.",
+        "La consulta utiliza la fecha máxima de stock para encontrar las posiciones sin stock en la última fecha.",
+        "La consulta utiliza la fecha máxima de stock para encontrar las posiciones sin stock en la última fecha."
+      ],
+      "validacion_estructural": true,
+      "coincide_referencia": true,
+      "resultado": [
+        {
+          "posiciones": 4
+        }
+      ],
+      "esperado": [
+        {
+          "posiciones": 4
+        }
+      ],
+      "duracion_s": 12.19
+    },
+    {
+      "pregunta": "¿Cuánto se vendió tras descuentos en el año retail 2025? Devuelve solo una columna ventas con el total en CLP.",
+      "sql_referencia": "SELECT SUM(v.importe_tras_descuento) AS ventas FROM hecho_ventas v JOIN dim_fecha f USING(clave_fecha) WHERE f.anio_retail=2025",
+      "sql_generado": "SELECT SUM(importe_tras_descuento) AS ventas FROM hecho_ventas AS T1 INNER JOIN dim_fecha AS T2 ON T1.clave_fecha = T2.clave_fecha WHERE T2.anio_retail = 2025",
+      "explicacion": "Esta consulta une hecho_ventas con dim_fecha por clave_fecha para obtener la fecha de corte. Luego filtra las ventas del año retail 2025. El resultado es la suma de importe_tras_descuento, que representa las ventas tras descuentos en CLP.",
+      "supuestos": [
+        "Solo se consideran ventas del año retail 2025",
+        "No se consideran ventas de devoluciones"
+      ],
+      "validacion_estructural": true,
+      "coincide_referencia": true,
+      "resultado": [
+        {
+          "ventas": 12864220745
+        }
+      ],
+      "esperado": [
+        {
+          "ventas": 12864220745
+        }
+      ],
+      "duracion_s": 8.33
+    },
+    {
+      "pregunta": "cuanto es el ultimo stock de corte?",
+      "sql_referencia": "SELECT SUM(stock_disponible) AS stock FROM hecho_stock_diario WHERE clave_fecha=(SELECT MAX(clave_fecha) FROM hecho_stock_diario)",
+      "sql_generado": "SELECT SUM(stock_disponible) AS stock FROM hecho_stock_diario WHERE clave_fecha=(SELECT MAX(clave_fecha) FROM hecho_stock_diario)",
+      "explicacion": "Esta consulta selecciona la suma total de stock disponible en la fecha más reciente de los hechos_stock_diario. Esto proporciona la cantidad de unidades disponibles de stock en el momento en que se solicita.",
+      "supuestos": [
+        "Se solicita CANTIDAD de unidades disponibles de stock",
+        "La fecha más reciente de los hechos_stock_diario se utiliza para determinar el corte",
+        "El stock disponible es una cantidad positiva y no puede ser negativo"
+      ],
+      "validacion_estructural": true,
+      "coincide_referencia": true,
+      "resultado": [
+        {
+          "stock": 5417
+        }
+      ],
+      "esperado": [
+        {
+          "stock": 5417
+        }
+      ],
+      "duracion_s": 7.53
+    }
+  ],
+  "todos_valores_conciliados": true
+}

@@ -1,0 +1,81 @@
+{
+  "fecha_utc": "2026-12-15T16:16:40.532363+00:00",
+  "proveedor": "Ollama local real",
+  "modelo": "qwen2.5-coder:1.5b",
+  "respuestas_simuladas": false,
+  "casos": [
+    {
+      "pregunta": "¿Cuánto stock disponible hay en el último corte? Devuelve solo una columna stock con el total.",
+      "sql_referencia": "SELECT SUM(stock_disponible) AS stock FROM hecho_stock_diario WHERE clave_fecha=(SELECT MAX(clave_fecha) FROM hecho_stock_diario)",
+      "sql_generado": "SELECT SUM(stock_disponible) AS stock FROM hecho_stock_diario WHERE clave_fecha=(SELECT MAX(clave_fecha) FROM hecho_stock_diario)",
+      "explicacion": "Esta consulta selecciona el total de stock disponible en el último corte de stock diario. El último corte se obtiene mediante la consulta `(SELECT MAX(clave_fecha) FROM hecho_stock_diario)`, que devuelve la fecha más reciente en la tabla `hecho_stock_diario`. Luego, se selecciona el total de stock disponible para esa fecha.",
+      "supuestos": [
+        "El último corte de stock diario se encuentra en la tabla `hecho_stock_diario`.",
+        "El stock disponible se actualiza cada día en la tabla `hecho_stock_diario`.",
+        "El stock disponible puede ser negativo si hay stock en transito o reservado."
+      ],
+      "validacion_estructural": true,
+      "coincide_referencia": true,
+      "resultado": [
+        {
+          "stock": 5417
+        }
+      ],
+      "esperado": [
+        {
+          "stock": 5417
+        }
+      ],
+      "duracion_s": 12.72
+    },
+    {
+      "pregunta": "¿Cuántas posiciones producto-tienda están sin stock en la última fecha? Devuelve solo una columna posiciones con el conteo.",
+      "sql_referencia": "SELECT COUNT(*) AS posiciones FROM hecho_stock_diario WHERE stock_disponible=0 AND clave_fecha=(SELECT MAX(clave_fecha) FROM hecho_stock_diario)",
+      "sql_generado": "SELECT COUNT(*) AS posiciones FROM hecho_stock_diario AS T1 INNER JOIN dim_sucursal_canal AS T2 ON T1.clave_sucursal_canal = T2.clave_sucursal_canal WHERE T1.stock_disponible = 0 AND T1.clave_fecha = (SELECT MAX(clave_fecha) FROM hecho_stock_diario)",
+      "explicacion": "Esta consulta combina dos tablas: hecho_stock_diario y dim_sucursal_canal. La tabla hecho_stock_diario contiene información sobre el stock de productos en diferentes tiendas, mientras que dim_sucursal_canal contiene información sobre las tiendas y sus características. La cláusula INNER JOIN se utiliza para unir estas dos tablas basándose en la clave común entre ellas, que es clave_sucursal_canal. La cláusula WHERE se utiliza para filtrar los resultados para solo incluir las posiciones sin stock en la última fecha. La cláusula SELECT COUNT(*) AS posiciones se utiliza para contar las posiciones sin stock en la última fecha.",
+      "supuestos": [
+        "La tabla hecho_stock_diario contiene información sobre el stock de productos en diferentes tiendas, mientras que la tabla dim_sucursal_canal contiene información sobre las tiendas y sus características.",
+        "La cláusula INNER JOIN se utiliza para unir estas dos tablas basándose en la clave común entre ellas, que es clave_sucursal_canal.",
+        "La cláusula WHERE se utiliza para filtrar los resultados para solo incluir las posiciones sin stock en la última fecha.",
+        "La cláusula SELECT COUNT(*) AS posiciones se utiliza para contar las posiciones sin stock en la última fecha."
+      ],
+      "validacion_estructural": true,
+      "coincide_referencia": true,
+      "resultado": [
+        {
+          "posiciones": 4
+        }
+      ],
+      "esperado": [
+        {
+          "posiciones": 4
+        }
+      ],
+      "duracion_s": 17.42
+    },
+    {
+      "pregunta": "¿Cuánto se vendió tras descuentos en el año retail 2025? Devuelve solo una columna ventas con el total en CLP.",
+      "sql_referencia": "SELECT SUM(v.importe_tras_descuento) AS ventas FROM hecho_ventas v JOIN dim_fecha f USING(clave_fecha) WHERE f.anio_retail=2025",
+      "sql_generado": "SELECT SUM(importe_tras_descuento) AS ventas FROM hecho_ventas AS T1 INNER JOIN dim_fecha AS T2 ON T1.clave_fecha = T2.clave_fecha WHERE T2.anio_retail = 2025",
+      "explicacion": "Esta consulta une los hechos de ventas con las dimensiones de fecha para filtrar las ventas del año retail 2025. Luego, suma los importes tras descuentos para obtener el total de ventas en CLP.",
+      "supuestos": [
+        "El año retail 2025 tiene una fecha de corte en la que se realiza el corte de ventas tras descuentos.",
+        "El importe_tras_descuento es el importe final después de aplicar todos los descuentos."
+      ],
+      "validacion_estructural": true,
+      "coincide_referencia": true,
+      "resultado": [
+        {
+          "ventas": 12864220745
+        }
+      ],
+      "esperado": [
+        {
+          "ventas": 12864220745
+        }
+      ],
+      "duracion_s": 8.55
+    }
+  ],
+  "todos_correctos": true
+}

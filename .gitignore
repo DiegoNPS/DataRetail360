@@ -6,3 +6,6 @@ resultados/
 tmp/
 *.sqlite
 *.parquet
+.streamlit/secrets.toml
+.env
+.tmp-pruebas/

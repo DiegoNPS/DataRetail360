@@ -45,6 +45,13 @@ de presentación y no modifican las fórmulas ni los datos.
 
 Las relaciones existentes del Power BI se mantienen. Su tabla DimDate sigue siendo calculada. La pestaña **Stock semanal comparativo** usa el último corte disponible de cada semana retail; permite filtrar año, semana, tienda, producto y categoría. Streamlit conserva su comparación diaria y sus presentaciones, usando las mismas entidades de entrada.
 
+La tabla de posiciones con quiebre utiliza SKU, producto y tienda, junto con las
+medidas existentes `Productos tienda sin stock` y `Stock cierre semanal`. Su filtro
+visual conserva posiciones cuyo conteo es 1: cada combinación producto–tienda
+representa una única posición en el corte. En 2026, sin filtros adicionales, el
+último corte del 30/10/2026 contiene cuatro filas con cero unidades. El conteo no
+acumula todos los quiebres del año. No se crearon medidas para esta tabla.
+
 Las medidas vigentes de stock y sus nombres están en `dax/stock_semanal.json`.
 `Stock misma semana año anterior` compara la semana retail y el día del corte:
 una semana incompleta hasta el viernes se compara con el viernes equivalente.

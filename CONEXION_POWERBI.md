@@ -1,7 +1,8 @@
 # Cómo conectar Power BI a la base del proyecto
 
-El informe está en **`datos/powerbi/powerbi_dataretail.pbix`**. Sus cinco tablas
-importadas leen **`resultados/dataretail360.sqlite`** mediante Python. Streamlit
+El informe está en **`datos/powerbi/powerbi_dataretail.pbix`**. Sus cinco entidades
+importadas leen **`resultados/dataretail360.sqlite`** mediante Python; DimDate se
+construye como calendario y completa las seis tablas del modelo BI. Streamlit
 consulta esa misma base por separado. No se necesita un servidor SQL ni un
 controlador ODBC para esta conexión.
 
@@ -11,9 +12,8 @@ pero actualizarlo en otro equipo requiere el proyecto completo y su entorno.
 `resultados/`, la SQLite y `.venv/` no se suben a Git: se crean localmente.
 Los CSV de `datos/powerbi/` son referencias históricas, no la fuente del informe.
 
-La copia compartida tiene `RutaProyecto = C:\DataRetail360`, una ruta de ejemplo,
-y se entrega sin los vínculos locales de seguridad del equipo que la preparó.
-Configurar las dos rutas de los pasos siguientes antes de actualizarla. Las
+La ruta `RutaProyecto` guardada puede ser de ejemplo o del equipo de origen.
+Configurar las dos rutas de los pasos siguientes antes de actualizarla en otro equipo. Las
 copias de trabajo con rutas personales pueden guardarse en `resultados/`, fuera
 de Git; no se deben reemplazar los archivos compartidos con configuraciones privadas.
 
@@ -44,7 +44,8 @@ Resultado esperado de esta entrega:
 | Período de hechos | 01-01-2024 a 30-10-2026 |
 | Productos | 100 |
 | Tiendas físicas / canales digitales | 5 / 2 |
-| Clientes distintos | 500 |
+| Filas de clientes en Bronze | 500 |
+| Clientes distintos aceptados / versiones SCD | 400 / 1.200 |
 | Líneas de venta | 48.418 |
 | Devoluciones | 2.102 |
 | Posiciones diarias de stock | 517.000 |

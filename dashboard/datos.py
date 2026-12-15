@@ -219,11 +219,14 @@ def stock_diario(anio: int, meses=(), tiendas=(), productos=(), categorias=()) -
     seleccion = inventario[inventario.year.eq(anio) & inventario.month_number.isin(meses_seleccionados)]
     fecha_corte = seleccion.snapshot_date.max() if not seleccion.empty else pd.NaT
 
+    # Agregar una vez evita recorrer cientos de miles de filas por cada punto.
+    saldos = inventario.groupby("snapshot_date").on_hand_units.sum().sort_index()
+    quiebres_por_fecha = inventario.assign(agotado=inventario.on_hand_units.eq(0)).groupby("snapshot_date").agotado.sum()
+
     def saldo(fecha):
         if pd.isna(fecha):
             return None
-        filas = inventario.loc[inventario.snapshot_date.eq(fecha), "on_hand_units"]
-        return int(filas.sum()) if len(filas) else None
+        return int(saldos.loc[fecha]) if fecha in saldos.index else None
 
     actual = saldo(fecha_corte)
     fecha_aa = pd.Timestamp(fecha_corte) - pd.DateOffset(years=1) if pd.notna(fecha_corte) else pd.NaT
@@ -232,26 +235,27 @@ def stock_diario(anio: int, meses=(), tiendas=(), productos=(), categorias=()) -
     aa, anterior = saldo(fecha_aa), saldo(fecha_anterior)
     filas = []
     fechas = sorted(seleccion.snapshot_date.dropna().unique())
-    fecha_previa_serie = None
+    saldos_anteriores = saldos.shift(1)
     for fecha in fechas:
         fecha = pd.Timestamp(fecha)
         valor = saldo(fecha)
         valor_aa = saldo(fecha - pd.DateOffset(years=1))
-        valor_anterior = saldo(fecha_previa_serie) if fecha_previa_serie is not None else None
-        corte = inventario[inventario.snapshot_date.eq(fecha)]
+        valor_anterior = saldos_anteriores.loc[fecha]
         filas.append({"fecha_corte": fecha,
                       "stock": valor, "stock_aa": valor_aa,
                       "variacion_interanual": ((valor - valor_aa) / valor_aa * 100) if valor_aa else None,
-                      "variacion_corte": valor - valor_anterior if valor_anterior is not None else None,
-                      "sin_stock": int(corte.on_hand_units.eq(0).sum())})
-        fecha_previa_serie = fecha
+                      "variacion_corte": int(valor - valor_anterior) if pd.notna(valor_anterior) else None,
+                      "sin_stock": int(quiebres_por_fecha.loc[fecha])})
     serie = pd.DataFrame(filas, columns=[
         "fecha_corte", "stock", "stock_aa", "variacion_interanual", "variacion_corte", "sin_stock"
     ])
     corte_actual = inventario[inventario.snapshot_date.eq(fecha_corte)] if pd.notna(fecha_corte) else inventario.iloc[0:0]
     posiciones = len(corte_actual)
     sin_stock = int(corte_actual.on_hand_units.eq(0).sum()) if posiciones else None
+    quiebres = corte_actual.loc[corte_actual.on_hand_units.eq(0),
+        ["sku", "producto", "tienda", "on_hand_units"]].copy()
     return {"fecha_corte": fecha_corte, "stock": actual, "stock_aa": aa,
+            "fecha_anterior": fecha_anterior, "stock_anterior": anterior, "quiebres": quiebres,
             "variacion_interanual": ((actual - aa) / aa * 100) if actual is not None and aa else None,
             "variacion_corte": actual - anterior if actual is not None and anterior is not None else None,
             "sin_stock": sin_stock, "tasa_quiebre": (sin_stock / posiciones * 100) if posiciones else None,

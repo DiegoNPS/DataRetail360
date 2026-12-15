@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import sys
+import json
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -17,7 +20,8 @@ from dashboard.datos import (  # noqa: E402
     MESES_ES, devoluciones_retail, opciones, resumen_ejecutivo, stock_diario, ventas_retail,
 )
 from dashboard.kpis import catalogo_como_filas  # noqa: E402
-from dashboard.nlq import CONSULTAS_CURADAS, ejecutar_curada, ejecutar_sql_seguro, generar_sql  # noqa: E402
+from dashboard.nlq import CONSULTAS_CURADAS, ErrorConsultaIA, MODELO_LOCAL, modelos_locales, ejecutar_curada, ejecutar_sql_seguro, generar_sql  # noqa: E402
+from src.consumo.gold import RUTA_BD, abrir_gold  # noqa: E402
 
 NAVY, TEAL, BLUE, ORANGE, GOLD, GRAY = "#0F2C4C", "#0E8C84", "#1F77B4", "#FF7F0E", "#C8860D", "#9AA7B2"
 st.set_page_config(page_title="DataRetail 360", page_icon="📊", layout="wide")
@@ -79,6 +83,18 @@ try:
     opts = opciones()
 except FileNotFoundError as exc:
     st.error(str(exc)); st.stop()
+
+with st.sidebar:
+    st.subheader("Fuente de datos")
+    st.caption(str(RUTA_BD.resolve()))
+    with abrir_gold() as conexion:
+        cobertura = conexion.execute("""SELECT MIN(f.fecha), MAX(f.fecha), COUNT(DISTINCT f.fecha)
+            FROM hecho_stock_diario i JOIN dim_fecha f USING(clave_fecha)""").fetchone()
+    st.write(f"Inventario: {cobertura[0]} a {cobertura[1]}")
+    st.caption(f"{cobertura[2]:,} cortes diarios · lectura directa de SQLite".replace(",", "."))
+    st.caption("Versión EFT · 15-12-2026 · datos sintéticos")
+    if st.button("Actualizar datos"):
+        st.rerun()
 
 tabs = st.tabs(["Resumen ejecutivo", "Ventas por producto", "Devoluciones", "Stock diario", "Fichas KPI", "Consulta con IA"])
 
@@ -198,6 +214,11 @@ with tabs[3]:
     c[1].metric("Stock misma fecha año anterior", entero(s["stock_aa"]))
     c[2].metric("Variación interanual", pct(s["variacion_interanual"]))
     c[3].metric("Variación vs. corte anterior", entero(s["variacion_corte"]))
+    if pd.notna(s["fecha_anterior"]):
+        st.caption(f"Variación = {entero(s['stock'])} ({s['fecha_corte']:%d-%m-%Y}) − "
+                   f"{entero(s['stock_anterior'])} ({s['fecha_anterior']:%d-%m-%Y}) = "
+                   f"{entero(s['variacion_corte'])} unidades. Se usa el corte inmediatamente anterior, "
+                   "aunque esté fuera del mes seleccionado.")
     izquierda, derecha = st.columns([1.5, 1])
     with izquierda:
         fig = go.Figure()
@@ -210,6 +231,11 @@ with tabs[3]:
     st.subheader("Detalle diario del stock")
     tabla = s["serie"].rename(columns={"fecha_corte": "Fecha de corte", "stock": "Stock disponible", "stock_aa": "Stock año anterior", "variacion_interanual": "Variación interanual (%)", "variacion_corte": "Variación vs. corte anterior", "sin_stock": "Productos/tienda sin stock"})
     st.dataframe(tabla, width="stretch", hide_index=True)
+    st.subheader("Productos y sucursales sin stock al último corte")
+    st.caption(f"Corte: {s['fecha_corte']:%d-%m-%Y}" if pd.notna(s["fecha_corte"]) else "Sin corte disponible")
+    st.dataframe(s["quiebres"].rename(columns={"sku": "Código", "producto": "Producto",
+        "tienda": "Sucursal / canal", "on_hand_units": "Stock disponible"}),
+        width="stretch", hide_index=True)
     st.caption("Cada punto es un snapshot diario de la base Gold. El total muestra el último corte seleccionado, sin sumar fechas. Si no existe historia anual comparable, el indicador queda sin base.")
 
 with tabs[4]:
@@ -219,7 +245,7 @@ with tabs[4]:
 
 with tabs[5]:
     st.subheader("Consulta en lenguaje natural y validación")
-    modo = st.radio("Modo", ["Preguntas curadas (verificable)", "Generación con OpenAI API"], horizontal=True)
+    modo = st.radio("Modo", ["Preguntas curadas (verificable)", "IA local gratuita (Ollama)"], horizontal=True)
     if modo.startswith("Preguntas"):
         pregunta = st.selectbox("Pregunta de negocio", list(CONSULTAS_CURADAS))
         if st.button("Ejecutar consulta validada", type="primary"):
@@ -228,19 +254,64 @@ with tabs[5]:
             (st.success if validacion.valido else st.error)(f"{validacion.nivel}: {' '.join(validacion.mensajes)}")
             st.dataframe(resultado, width="stretch", hide_index=True)
     else:
-        pregunta = st.text_input("Pregunta", placeholder="Ej.: ¿Qué productos vendieron más en el año retail 2025?")
-        if st.button("Generar, validar y ejecutar", type="primary", disabled=not pregunta):
+        st.session_state.pop('openai_api_key', None)
+        try:
+            disponibles = modelos_locales()
+            disponible = bool(disponibles)
+        except ErrorConsultaIA as exc:
+            disponibles, disponible = [], False
+            st.info(str(exc))
+        modelo = st.selectbox('Modelo local', disponibles or [MODELO_LOCAL], key='modelo_ollama')
+        st.caption("Generación en este equipo, sin API key ni cobro por consulta. Primera respuesta: puede cargar el modelo en memoria. Espera máxima de red local: 90 s; SQL: 5 s.")
+        if not disponible:
+            st.info('Instale/inicie Ollama y descargue el modelo con PREPARAR_IA_LOCAL.cmd.')
+        with st.form("consulta_generativa"):
+            pregunta = st.text_input("Pregunta", key="pregunta_ia", placeholder="Ej.: ¿Cuál es el stock del último corte?")
+            enviar = st.form_submit_button("Generar, validar y ejecutar", type="primary", disabled=not disponible)
+        if enviar and pregunta.strip():
+            st.session_state.pop("resultado_ia", None)
+            st.session_state["revision_negocio_ia"] = False
+            inicio = time.monotonic()
             try:
-                propuesta = generar_sql(pregunta)
-                st.write(propuesta.explicacion); st.code(propuesta.sql, language="sql")
-                resultado, validacion = ejecutar_sql_seguro(propuesta.sql)
-                (st.success if validacion.valido else st.error)(f"Validación {validacion.nivel}: {' '.join(validacion.mensajes)}")
-                if propuesta.supuestos:
-                    st.warning("Supuestos declarados: " + "; ".join(propuesta.supuestos))
-                if validacion.valido:
-                    st.dataframe(resultado, width="stretch", hide_index=True)
-            except Exception as exc:
-                st.error(f"No fue posible completar la consulta: {exc}")
+                with st.status("1/2 · Generando SQL con el modelo local…", expanded=True) as estado:
+                    propuesta = generar_sql(pregunta.strip(), model=modelo)
+                    st.write("2/2 · Validando y ejecutando SQL sobre Gold…")
+                    resultado, validacion = ejecutar_sql_seguro(propuesta.sql)
+                    estado.update(label="Consulta finalizada" if validacion.valido else "SQL rechazado por los controles",
+                        state="complete" if validacion.valido else "error", expanded=False)
+                st.session_state["resultado_ia"] = {
+                    "origen": "Ollama local real", "fecha_utc": datetime.now(timezone.utc).isoformat(),
+                    "modelo": modelo.strip(), "pregunta": pregunta.strip(), "sql": propuesta.sql,
+                    "explicacion": propuesta.explicacion, "supuestos": propuesta.supuestos,
+                    "duracion_segundos": round(time.monotonic() - inicio, 2),
+                    "validacion_estructural": validacion.valido, "mensajes": list(validacion.mensajes),
+                    "resultado": json.loads(resultado.to_json(orient="records", date_format="iso")),
+                    "base": str(RUTA_BD.resolve()), "version_bd_mtime_ns": RUTA_BD.stat().st_mtime_ns,
+                }
+            except ErrorConsultaIA as exc:
+                st.error(f"{exc.codigo}: {exc}")
+            except Exception:
+                st.error("ERROR_LOCAL: no se completó la consulta. Compruebe la base Gold y las dependencias del entorno.")
+        elif enviar:
+            st.info("Escriba una pregunta antes de enviar.")
+        evidencia = st.session_state.get("resultado_ia")
+        if evidencia and evidencia.get('origen') != 'Ollama local real':
+            evidencia = None
+        if evidencia:
+            st.write(evidencia["explicacion"])
+            st.code(evidencia["sql"], language="sql")
+            (st.success if evidencia["validacion_estructural"] else st.error)(" ".join(evidencia["mensajes"]))
+            if evidencia["supuestos"]:
+                st.warning("Supuestos: " + "; ".join(evidencia["supuestos"]))
+            if 'stock' in evidencia['sql'].lower():
+                st.info('Regla confirmada de Gold: disponible = físico − reservado y puede ser cero, nunca negativo. Revise cualquier supuesto del modelo que contradiga esta regla.')
+            if evidencia["validacion_estructural"]:
+                st.dataframe(pd.DataFrame(evidencia["resultado"]), width="stretch", hide_index=True)
+            st.caption(f"Duración de generación y SQL: {evidencia['duracion_segundos']} s. Máximo 200 filas.")
+            revisada = st.checkbox("Contrasté el resultado con SQL de referencia y revisé fechas, grano, filtros y supuestos.", key="revision_negocio_ia")
+            exportable = dict(evidencia, validacion_negocio_confirmada_por_usuario=revisada)
+            st.download_button("Descargar evidencia de la consulta", json.dumps(exportable, ensure_ascii=False, indent=2),
+                file_name="evidencia_consulta_ia.json", mime="application/json")
         st.warning("La validación estructural no garantiza una interpretación correcta. Revise SQL, calendario, grano y filtros antes de decidir.")
 
 st.divider()

@@ -1,4 +1,8 @@
-# Perfil de calidad de las fuentes oficiales
+# Perfil histórico del dataset anterior
+
+Este archivo conserva los antecedentes del conjunto grande anterior. Sus cifras
+no corresponden a la entrega EFT vigente. Consulte [CALIDAD_EFT.md](CALIDAD_EFT.md)
+para el perfil actual y no mezcle ambos conjuntos en el informe final.
 
 ## Resumen
 

@@ -93,7 +93,8 @@ conjunto incluido, no constantes usadas por el ETL.
 `hecho_stock_diario` es un snapshot periódico con grano fecha-producto-tienda.
 La fuente contiene 1.034 cierres diarios continuos del 01-01-2024 al 30-10-2026,
 para 100 productos en 5 tiendas físicas. Incluye también 2 canales digitales
-y 500 clientes, representados por 1.200 versiones SCD en Gold.
+y 500 filas de clientes en Bronze: 100 copias normalizadas y 400 identidades
+aceptadas, representadas por 1.200 versiones SCD en Gold.
 Registra stock físico, reservado, disponible, en tránsito,
 costo unitario y valor del stock. Estas medidas pueden sumarse entre productos
 o tiendas para una misma fecha, pero no entre fechas diferentes. La vista
@@ -138,8 +139,33 @@ Respeta el año retail desde el lunes de la semana que contiene el 1 de enero, l
 corte. Incluye seis KPI documentados, filtros de sucursal, producto, categoría,
 semana y mes, relato situación–complicación–decisión y una paleta accesible.
 
-El módulo de consulta ofrece cuatro preguntas curadas y un modo generativo opcional
-mediante `OPENAI_API_KEY`. Las consultas se restringen al modelo aprobado y se
+El módulo de consulta ofrece cuatro preguntas curadas y un modo generativo local
+gratuito con Ollama y Qwen2.5-Coder. No utiliza API key. Las consultas se restringen al modelo aprobado y se
 ejecutan sobre la misma SQLite Gold en modo de solo lectura; su interpretación debe
 revisarse. Las instrucciones están en `dashboard/README.md` y el wireframe en
 `docs/WIREFRAME_EP5.svg`.
+
+## Consolidación EFT
+
+La versión técnica EFT se documenta en `docs/EFT_PREPARACION.md` y su modelo en
+`docs/MODELO_EFT.md`. La auditoría reproducible se ejecuta con
+`python -m src.mantenimiento.auditar_eft`. Ejecutar `PREPARAR_IA_LOCAL.cmd` una vez
+para instalar/iniciar Ollama y descargar el modelo ligero (aprox. 986 MB).
+La IA usa exclusivamente el servidor local, con espera de 90 s y límite SQL de 5 s.
+La pantalla distingue servidor no disponible, modelo faltante y tiempo de espera.
+Las respuestas reales pueden descargarse como evidencia; no hay claves ni cuotas de API.
+Las pruebas con respuestas simuladas se identifican como tales y no sustituyen
+la evidencia generativa real requerida por la EFT.
+
+### Informe y evidencias finales
+
+El [informe final EFT](entregables/EFT/Informe_EFT_DataRetail360.pdf) y su
+[versión editable](entregables/EFT/Informe_EFT_DataRetail360.docx) integran la
+planificación, el modelo, las SCD, el pipeline, los KPI, el dashboard y la revisión
+crítica de IA, con la portada de IDY1102, sección 003D.
+
+Las evidencias conservadas están en [entregables/EFT](entregables/EFT/README.md).
+Los JSON incluyen cuatro consultas generativas reales conciliadas y la primera
+respuesta cuyo supuesto de stock negativo fue rechazado. La base binaria, los
+Parquet, entornos, claves y pesos del modelo siguen fuera de Git; se generan o
+preparan localmente. La presentación digital y defensa individual siguen pendientes.

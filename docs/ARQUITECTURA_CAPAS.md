@@ -77,13 +77,16 @@ controles terminan en cero.
 
 ## Decisión sobre volumen y datos legibles
 
-Se mantienen las 125.854 filas Bronze de ventas porque el procesamiento tarda
-menos de un minuto y el volumen permite demostrar duplicados, referencias
-desconocidas, fechas inválidas, medidas negativas y descuentos fuera de rango.
-Reducirlo no mejora la ETL y haría perder la línea base.
+La versión vigente usa el dataset pequeño generado con semilla 360: 48.418
+líneas de venta, 2.102 devoluciones, 100 productos y 7 sucursales/canales.
+Bronze contiene 500 filas de clientes: 100 son copias normalizadas; Silver conserva
+400 identidades y Gold representa 1.200 versiones SCD 2 a partir de 800 cambios.
+Los 50 cambios de producto incluyen 20 correcciones SCD 1 y 30 reclasificaciones SCD 3.
+Los casos adversos de correos, referencias y medidas se ejercitan en pruebas
+aisladas; no deben presentarse como rechazos observados de esta carga, que registra cero.
 
-El historial de stock aporta 600.000 filas: 30 cierres diarios, 1.000 productos
-por 20 tiendas físicas, desde el 02-12-2025 hasta el 31-12-2025. Los canales
+El historial de stock aporta 517.000 filas: 1.034 cierres diarios, 100 productos
+por 5 tiendas físicas, desde el 01-01-2024 hasta el 30-10-2026. Los canales
 digitales no se tratan como ubicaciones físicas de inventario. Las métricas de
 stock actual filtran el último cierre; el historial completo queda disponible
 para analizar evolución, quiebres y reposiciones sin cambiar el modelo.

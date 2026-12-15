@@ -11,5 +11,6 @@ if not exist "resultados\dataretail360.sqlite" (
   pause
   exit /b 1
 )
-".venv\Scripts\python.exe" -m streamlit run dashboard\app.py
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0src\preparar_ia_local.ps1" -SoloIniciar
+".venv\Scripts\python.exe" -m streamlit run dashboard\app.py --server.address 127.0.0.1
 endlocal

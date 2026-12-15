@@ -1,0 +1,222 @@
+{
+  "fecha_auditoria_utc": "2026-12-15T17:02:53.330929+00:00",
+  "tipo_datos": "sinteticos_academicos",
+  "base": "C:\\Users\\Diego\\Desktop\\Ramos Duoc 2026 Sem-2\\Estructuras y Visualizacion de Datos\\DataRetail360\\resultados\\dataretail360.sqlite",
+  "sha256_bd": "b6b816f6385dd915787966ab8611258008ecd7023ea7653134a707668b44b66d",
+  "controles": {
+    "integridad": true,
+    "sin_huerfanos": true,
+    "conciliacion": true,
+    "fuentes": true,
+    "consultas_curadas": true
+  },
+  "conteos": {
+    "dim_cliente": 1200,
+    "dim_fecha": 1096,
+    "dim_producto": 100,
+    "dim_sucursal_canal": 7,
+    "etl_cambios_cliente": 9600,
+    "etl_cambios_producto": 50,
+    "etl_conciliacion": 8,
+    "etl_duplicados": 100,
+    "etl_ejecuciones": 1,
+    "etl_fuentes": 8,
+    "etl_rechazos": 0,
+    "hecho_devoluciones": 2102,
+    "hecho_stock_diario": 517000,
+    "hecho_ventas": 48418
+  },
+  "vistas": [
+    "vista_actividad_mensual",
+    "vista_detalle_devoluciones",
+    "vista_detalle_ventas",
+    "vista_stock_tiendas",
+    "vista_ventas_netas",
+    "vista_ventas_por_producto",
+    "vista_ventas_por_sucursal"
+  ],
+  "fuentes": [
+    {
+      "archivo": "cambios_cliente.csv",
+      "filas": 800,
+      "sha256": "f5c1a5636a46363b698341058a869a1bc746226fedc946f0b353c26e5238233a",
+      "coincide_manifiesto": true
+    },
+    {
+      "archivo": "cambios_producto.csv",
+      "filas": 50,
+      "sha256": "8c4d69d69b2bf332df6586546cfb87463a6df17068368fcc165975b97eebd57b",
+      "coincide_manifiesto": true
+    },
+    {
+      "archivo": "clientes.csv",
+      "filas": 500,
+      "sha256": "dad7ff78e36c5b368d98c9f4273a39b3c16ad546230f0159620cd434b3460151",
+      "coincide_manifiesto": true
+    },
+    {
+      "archivo": "devoluciones.csv",
+      "filas": 2102,
+      "sha256": "b95f7926efa47d0a5956d7b6e6b7c5a019e1ba84e5f9e7142e0a64fe23c4cabb",
+      "coincide_manifiesto": true
+    },
+    {
+      "archivo": "productos.csv",
+      "filas": 100,
+      "sha256": "c7c3fa7066fa73a4540d205abf42168de2fb865ea2ce56d861e17e59f795de21",
+      "coincide_manifiesto": true
+    },
+    {
+      "archivo": "stock_diario.csv",
+      "filas": 517000,
+      "sha256": "c8817c7c9e1a1f571e41fa8359d8137e3b01dc6656b35d1ace9e91bdd1d4e78d",
+      "coincide_manifiesto": true
+    },
+    {
+      "archivo": "sucursales.csv",
+      "filas": 7,
+      "sha256": "9bf536f40781fac10b109c26c79b8718f4cfd7cc1b615b27f7b3a6fe2a98cced",
+      "coincide_manifiesto": true
+    },
+    {
+      "archivo": "ventas.csv",
+      "filas": 48418,
+      "sha256": "2ae11814ff4615ab6ee3a55450c03517efd4f24221a62ac417520ca9b121510e",
+      "coincide_manifiesto": true
+    }
+  ],
+  "clientes": {
+    "versiones": 1200,
+    "identidades": 400,
+    "actuales": 400
+  },
+  "cambios_producto_por_scd": {
+    "1": 20,
+    "3": 30
+  },
+  "inventario": {
+    "desde": 20240101,
+    "hasta": 20261030,
+    "cortes": 1034
+  },
+  "metricas": {
+    "ventas_tras_descuentos_clp": 35831144875,
+    "transacciones": 24341,
+    "unidades": 96651,
+    "reembolsos_clp": 792935350,
+    "ventas_despues_devoluciones_clp": 35038209525
+  },
+  "ultima_ejecucion_etl": {
+    "id": "ETL-63a10b8de374",
+    "estado": "CORRECTA",
+    "inicio": "2026-11-30T13:07:04.546782+00:00",
+    "fin": "2026-11-30T13:07:54.535175+00:00"
+  },
+  "consultas_referencia": [
+    {
+      "pregunta": "¿Cuánto se vendió por año retail?",
+      "sql": "SELECT f.anio_retail, SUM(v.importe_tras_descuento) AS ventas_clp\n        FROM hecho_ventas v JOIN dim_fecha f USING(clave_fecha)\n        GROUP BY f.anio_retail ORDER BY f.anio_retail",
+      "correcta": true,
+      "resultado": [
+        {
+          "anio_retail": 2024,
+          "ventas_clp": 11969555545
+        },
+        {
+          "anio_retail": 2025,
+          "ventas_clp": 12864220745
+        },
+        {
+          "anio_retail": 2026,
+          "ventas_clp": 10997368585
+        }
+      ]
+    },
+    {
+      "pregunta": "¿Qué productos tienen más unidades vendidas?",
+      "sql": "SELECT p.nombre_producto AS producto, SUM(v.cantidad) AS unidades\n        FROM hecho_ventas v JOIN dim_producto p USING(clave_producto)\n        GROUP BY p.clave_producto,p.nombre_producto\n        ORDER BY unidades DESC,p.clave_producto LIMIT 10",
+      "correcta": true,
+      "resultado": [
+        {
+          "producto": "Robot de cocina Chef Pro Serie 141",
+          "unidades": 1090
+        },
+        {
+          "producto": "Smartphone Orion 128 GB Serie 158",
+          "unidades": 1060
+        },
+        {
+          "producto": "Barra de sonido Cinema Surround Serie 115",
+          "unidades": 1049
+        },
+        {
+          "producto": "Estuche de transporte Armor Plus Serie 102",
+          "unidades": 1048
+        },
+        {
+          "producto": "Lavadora automática Aqua 9 kg Serie 122",
+          "unidades": 1041
+        },
+        {
+          "producto": "Sistema de audio Sonora Studio Serie 188",
+          "unidades": 1039
+        },
+        {
+          "producto": "Funda de protección integral Shield Serie 187",
+          "unidades": 1038
+        },
+        {
+          "producto": "Lavadora automática Aqua 9 kg Serie 119",
+          "unidades": 1037
+        },
+        {
+          "producto": "Funda de protección integral Shield Serie 142",
+          "unidades": 1035
+        },
+        {
+          "producto": "Estación de conexión universal Dock Pro Serie 181",
+          "unidades": 1035
+        }
+      ]
+    },
+    {
+      "pregunta": "¿Cuántas devoluciones hubo en el año retail 2025?",
+      "sql": "SELECT COUNT(DISTINCT d.id_devolucion) AS devoluciones,\n               SUM(d.cantidad_devuelta) AS unidades_devueltas,\n               SUM(d.importe_devuelto) AS reembolsos_clp\n        FROM hecho_devoluciones d JOIN dim_fecha f USING(clave_fecha)\n        WHERE f.anio_retail=2025",
+      "correcta": true,
+      "resultado": [
+        {
+          "devoluciones": 765,
+          "unidades_devueltas": 765,
+          "reembolsos_clp": 289873865
+        }
+      ]
+    },
+    {
+      "pregunta": "¿Cuál es el stock del último corte?",
+      "sql": "SELECT f.fecha AS fecha_corte,\n               SUM(i.stock_disponible) AS stock,\n               SUM(CASE WHEN i.stock_disponible=0 THEN 1 ELSE 0 END) AS posiciones_sin_stock\n        FROM hecho_stock_diario i JOIN dim_fecha f USING(clave_fecha)\n        WHERE f.fecha=(\n            SELECT MAX(f2.fecha) FROM hecho_stock_diario i2\n            JOIN dim_fecha f2 USING(clave_fecha)\n        )\n        GROUP BY f.fecha",
+      "correcta": true,
+      "resultado": [
+        {
+          "fecha_corte": "2026-10-30",
+          "stock": 5417,
+          "posiciones_sin_stock": 4
+        }
+      ]
+    }
+  ],
+  "caso_error_semantico": {
+    "tipo": "Ejemplo deliberado de error semántico; no es una salida real de un modelo",
+    "sql_erroneo": "SELECT SUM(stock_disponible) AS stock FROM hecho_stock_diario",
+    "validacion_estructural_lo_admite": true,
+    "valor_erroneo": 4705876,
+    "stock_correcto_ultimo_corte": 5417,
+    "explicacion": "Sumar saldos de fechas distintas infla el stock actual. Corregir filtrando al último corte."
+  },
+  "ia_real": "Revisar ia_local_real.json para la prueba generativa real; esta auditoría solo ejecuta SQL de referencia.",
+  "ia_local": {
+    "modelo": "qwen2.5-coder:1.5b",
+    "casos_reales": 4,
+    "valores_conciliados": true,
+    "alcance": "Solo conciliación numérica; revisión crítica textual documentada en docs/REVISION_CRITICA_IA_LOCAL.md"
+  }
+}

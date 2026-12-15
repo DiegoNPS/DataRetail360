@@ -1,0 +1,4 @@
+# Conservar los documentos y el informe Power BI sin conversiones de fin de línea.
+*.pdf binary
+*.docx binary
+*.pbix binary

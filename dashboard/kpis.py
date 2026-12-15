@@ -47,8 +47,8 @@ CATALOGO_KPI = [
         "Permite priorizar reposición por tienda, producto y categoría."),
     KPI("KPI-06", "Ticket promedio", "Medir el importe medio vendido por transacción.",
         "SUM(hecho_ventas.importe_tras_descuento) / COUNT(DISTINCT sistema_origen || '-' || id_comprobante)",
-        "hecho_ventas + dim_fecha", "CLP por transacción", "Pendiente de definir",
-        "Sin umbral de alerta definido", "Gerencia Comercial", "Semanal", "Resultado",
+        "hecho_ventas + dim_fecha", "CLP por transacción", "Meta académica propuesta: ≥ ticket del período comparable del año anterior",
+        "Alerta académica propuesta: < 90% del ticket comparable; requiere base anterior positiva", "Gerencia Comercial", "Semanal", "Resultado",
         "Complementa las ventas totales al distinguir el importe medio del volumen de transacciones; ya se muestra en el resumen ejecutivo."),
 ]
 

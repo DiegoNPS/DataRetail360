@@ -35,8 +35,9 @@ configurar la actualización del PBIX, véase `datos/powerbi/CONEXION_GOLD.md`.
 - **Fichas KPI:** seis definiciones y responsables. Ventas retail tiene como meta
   crecer 15% frente al período comparable anterior; la pestaña de ventas muestra
   el importe objetivo y su cumplimiento. Ticket promedio es el sexto KPI y su
-  meta está pendiente de definir.
-- **Consulta con IA:** cuatro consultas verificables y Text-to-SQL opcional.
+  meta académica propuesta es mantener o superar el ticket comparable anterior;
+  los umbrales requieren aprobación antes de uso productivo.
+- **Consulta con IA:** cuatro consultas verificables y Text-to-SQL local gratuito.
 
 ## Reglas semánticas
 
@@ -56,18 +57,30 @@ relato situación–complicación–decisión sin atribuir causalidad no demostr
 
 ## Consulta en lenguaje natural
 
-Las preguntas curadas concilian con pruebas automáticas. El modo OpenAI devuelve
+Las preguntas curadas concilian con pruebas automáticas. El modo Ollama local devuelve
 una salida estructurada (`sql`, explicación y supuestos), y además exige:
 
 - una sola sentencia `SELECT` o `WITH`;
-- lista cerrada de seis tablas;
+- catálogo de tablas y vistas aprobadas leído desde la SQLite real;
 - rechazo de escritura y administración;
 - conexión directa a Gold con `mode=ro` y `query_only=ON`;
 - máximo de 200 filas en pantalla;
+- espera local de 90 s y límite SQL de 5 s;
 - revisión humana de calendario, grano, filtros y significado.
 
-Para activar el modo generativo defina `OPENAI_API_KEY`; `OPENAI_MODEL` es opcional.
-Sin clave, la demostración curada sigue siendo completamente funcional.
+Para activar el modo generativo ejecute `PREPARAR_IA_LOCAL.cmd` y seleccione
+**Consulta con IA → IA local gratuita (Ollama)**. El modelo inicial es
+`qwen2.5-coder:1.5b`, adecuado para demostraciones de SQL en un equipo de 16 GB RAM.
+La primera descarga requiere Internet y espacio para Ollama y el modelo. Después,
+la inferencia se realiza en CPU/GPU local, sin API key ni pago por consulta.
+En otro equipo hay que preparar Ollama; los pesos no se incluyen en el ZIP.
+
+La pantalla muestra las etapas de generación y ejecución, conserva el resultado
+al interactuar y permite descargar evidencia JSON. La revisión de negocio debe
+confirmarse después de contrastar SQL, grano, fechas y filtros.
+El servidor local recibe la pregunta y metadatos del esquema, no las filas de clientes.
+No incluya información personal en preguntas. El modelo pequeño puede equivocarse:
+revise cada respuesta contra SQL de referencia antes de comunicarla.
 
 ## Correspondencia con la pauta
 
