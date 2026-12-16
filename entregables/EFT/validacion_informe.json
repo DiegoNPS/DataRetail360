@@ -4,29 +4,22 @@
   "pagina_vacia": false,
   "secciones_preservadas": 43,
   "tablas_preservadas": 16,
-  "formatos_parrafos_y_runs_preservados": true,
-  "excepcion": "Se inicia el índice en una página propia. Se agregan seis referencias con formato clonado.",
+  "imagenes_preservadas": 10,
   "partes_modificadas": [
-    "word/document.xml",
-    "word/media/image2.png",
-    "word/media/image4.jpg",
-    "word/media/image8.jpg",
-    "word/media/image5.png",
-    "word/media/image3.jpg",
-    "word/media/image6.png",
-    "word/media/image9.png",
-    "word/media/image10.png",
-    "word/media/image7.png"
+    "word/document.xml"
   ],
+  "alcance": "Depuración de notas editoriales, afirmaciones generales y referencias de versión. Se conserva el contenido técnico y se separan tres figuras de sus pies para evitar recortes.",
+  "parrafos_editados": 89,
+  "parrafos_agregados_para_figuras": 3,
+  "revision_visual": "25 páginas inspeccionadas. Tres figuras corregidas; sin imágenes recortadas ni pies superpuestos. Índice contrastado con las páginas del PDF.",
   "archivos": {
     "Informe_EFT_DataRetail360.docx": {
-      "bytes": 2029515,
-      "sha256": "3fef4e51122338a6247c48cdbc7b0a939ac891a48d6947edfab14098c3dd2f13"
+      "bytes": 2027140,
+      "sha256": "110d2e47646491ddc92bc7a2ee15a1aee777673bb6d4b061dd9ca3dc6a9481ba"
     },
     "Informe_EFT_DataRetail360.pdf": {
-      "bytes": 907800,
-      "sha256": "381c8734768fccd1e6cec33dd97513916167ae7c6d8a2d4bda4289a6d3264e55"
+      "bytes": 1472018,
+      "sha256": "8bfa2b90b29250b93116b8ee793bfe20bdc6a129e5e55fd0e76c75611193d4eb"
     }
-  },
-  "revision_visual": "25 páginas revisadas individualmente; sin recortes, solapamientos ni páginas vacías."
+  }
 }
